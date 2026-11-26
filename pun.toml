@@ -1,5 +1,6 @@
-# The SDK runs in the customer's app: PHP 8.3 and up, so no rule may
-# suggest what came later. The pun binary is the app's (../../vendor/bin).
+# Pun formats, lints and analyses the package (as in the livedash app). The
+# SDK runs in the customer's app: PHP 8.3 and up, so no rule may suggest
+# what came later. Pun is 0.x: pinned in composer.json, updated on purpose.
 
 [php]
 version = "8.3"

@@ -2,7 +2,7 @@
     "name": "livedash/laravel",
     "description": "Send a Laravel app's page views, events, errors and sign-ins to livedash, live",
     "type": "library",
-    "license": "MIT",
+    "license": "proprietary",
     "keywords": ["laravel", "analytics", "realtime", "dashboard"],
     "require": {
         "php": "^8.3",
@@ -19,7 +19,8 @@
         "orchestra/testbench": "^10.0|^11.0",
         "pestphp/pest": "^4.0|^5.0",
         "pestphp/pest-plugin-laravel": "^4.0|^5.0",
-        "pestphp/pest-plugin-type-coverage": "^4.0|^5.1"
+        "pestphp/pest-plugin-type-coverage": "^4.0|^5.1",
+        "shipfastlabs/pun": "0.4.4"
     },
     "autoload": {
         "psr-4": {
@@ -42,7 +43,10 @@
         }
     },
     "scripts": {
+        "lint": "pun check --fix",
+        "lint:check": "pun check",
         "test": [
+            "@lint:check",
             "@php -d pcov.directory=src vendor/bin/pest --coverage --min=100",
             "@php vendor/bin/pest --type-coverage --min=100"
         ]
