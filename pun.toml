@@ -1,0 +1,39 @@
+# The SDK runs in the customer's app: PHP 8.3 and up, so no rule may
+# suggest what came later. The pun binary is the app's (../../vendor/bin).
+
+[php]
+version = "8.3"
+
+[files]
+paths = ["config", "src", "tests"]
+
+[extensions]
+laravel = "on"
+pest = "on"
+carbon = "on"
+mockery = "on"
+
+[format]
+preset = "laravel"
+
+[lint]
+sets = [
+    "rector/dead-code",
+    "rector/code-quality",
+    "rector/type-declaration",
+    "rector/php-sets",
+    "rector-laravel/laravel-code-quality",
+    "pest/coding-style",
+]
+
+[lint.rules]
+"statements/require-strict-types" = "error"
+
+[analyse]
+preset = "phpstan/level_8"
+
+# config/livedash.php is the package's config file (merged and published),
+# where env() belongs; Pun looks for an app's config directory only.
+[[analyse.ignore]]
+rule = "laravel/no-env-outside-config"
+paths = ["config/*"]

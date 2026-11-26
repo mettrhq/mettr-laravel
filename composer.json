@@ -1,0 +1,58 @@
+{
+    "name": "livedash/laravel",
+    "description": "Send a Laravel app's page views, events, errors and sign-ins to livedash, live",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "analytics", "realtime", "dashboard"],
+    "require": {
+        "php": "^8.3",
+        "illuminate/auth": "^12.0|^13.0",
+        "illuminate/console": "^12.0|^13.0",
+        "illuminate/database": "^12.0|^13.0",
+        "illuminate/http": "^12.0|^13.0",
+        "illuminate/queue": "^12.0|^13.0",
+        "illuminate/routing": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0",
+        "illuminate/view": "^12.0|^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^4.0|^5.0",
+        "pestphp/pest-plugin-laravel": "^4.0|^5.0",
+        "pestphp/pest-plugin-type-coverage": "^4.0|^5.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Livedash\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Livedash\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Livedash\\Laravel\\LivedashServiceProvider"
+            ],
+            "aliases": {
+                "Live": "Livedash\\Laravel\\Facades\\Live"
+            }
+        }
+    },
+    "scripts": {
+        "test": [
+            "@php -d pcov.directory=src vendor/bin/pest --coverage --min=100",
+            "@php vendor/bin/pest --type-coverage --min=100"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
