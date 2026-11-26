@@ -15,6 +15,11 @@ use Livedash\Laravel\Client;
  * Sends the history in activity_log to livedash (POST /api/v1/import), in
  * id order, a thousand events at a time. Each event carries its row id, so
  * running it again adds nothing twice; --after resumes where a run stopped.
+ *
+ * Left out by default: response_times, edge_cache and indexing, logs that
+ * hold the server's own snapshots, not visits.
+ *
+ * @phpstan-import-type ActivityRow from ActivityLogMapper
  */
 final class ImportActivityLog extends Command
 {
@@ -27,7 +32,7 @@ final class ImportActivityLog extends Command
         {--table=activity_log : The activity log table}
         {--connection= : The database connection, if not the default}
         {--after=0 : Start after this row id (to resume)}
-        {--skip-log=response_times : Log names to leave out, comma separated}
+        {--skip-log=response_times,edge_cache,indexing : Log names to leave out, comma separated}
         {--skip-causer= : User ids to leave out (staff), comma separated}
         {--timezone= : The zone created_at was written in (default: app.timezone)}
         {--dry-run : Count what would be sent, and send nothing}';
@@ -53,7 +58,7 @@ final class ImportActivityLog extends Command
         $lastId = null;
 
         foreach ($this->rows()->lazyById(self::BATCH) as $row) {
-            /** @var object{id: int|string, log_name: ?string, description: ?string, properties: ?string, causer_id: int|string|null, causer_type: ?string, created_at: string} $row */
+            /** @var ActivityRow $row */
             $event = $mapper->map($row, is_string($timezone) ? $timezone : 'UTC');
             $lastId = $row->id;
 

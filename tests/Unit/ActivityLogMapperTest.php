@@ -6,7 +6,7 @@ use Livedash\Laravel\ActivityLogMapper;
 
 /**
  * @param  array<array-key, mixed>  $properties
- * @return object{id: int|string, log_name: ?string, description: ?string, properties: ?string, causer_id: int|string|null, causer_type: ?string, created_at: string}
+ * @return object{id: int|string, log_name: ?string, description: ?string, properties: ?string, causer_id: int|string|null, causer_type: ?string, subject_type: ?string, subject_id: int|string|null, created_at: string}
  */
 function activityRow(?string $log, ?string $description, array $properties = [], int|string|null $causer = null, int $id = 42): object
 {
@@ -17,6 +17,8 @@ function activityRow(?string $log, ?string $description, array $properties = [],
         'properties' => (string) json_encode($properties),
         'causer_id' => $causer,
         'causer_type' => $causer === null ? null : 'App\\Models\\User',
+        'subject_type' => null,
+        'subject_id' => null,
         'created_at' => '2026-03-01 12:00:00',
     ];
 }
@@ -44,6 +46,25 @@ it('maps a page view with its request context, keeping the rest as props', funct
         'user_id' => '5',
         'props' => ['route' => 'pricing'],
     ]);
+});
+
+it('takes navigation/view as a page view too', function (): void {
+    $event = (new ActivityLogMapper)->map(activityRow('navigation', 'view', ['url' => 'https://example.com/']));
+
+    expect($event['type'] ?? null)->toBe('pageview');
+});
+
+it('puts the subject of an entity view first in its props', function (): void {
+    $row = activityRow('post', 'view', ['url' => 'https://example.com/posts/9', 'subject_type' => 'spoof', ...array_fill_keys(array_map(fn (int $index): string => 'p'.$index, range(1, 40)), 1)]);
+    $row->subject_type = 'App\\Models\\Post';
+    $row->subject_id = 9;
+
+    $event = (new ActivityLogMapper)->map($row);
+    $props = $event['props'] ?? [];
+
+    expect($event)->toMatchArray(['type' => 'event', 'name' => 'post.view'])
+        ->and($props)->toHaveCount(ActivityLogMapper::MAX_PROPS)
+        ->and(array_slice($props, 0, 3))->toBe(['subject_type' => 'Post', 'subject_id' => '9', 'p1' => 1]);
 });
 
 it('maps errors, sign-ins and the app\'s own logs by name', function (?string $log, string $description, string $type, string $name): void {

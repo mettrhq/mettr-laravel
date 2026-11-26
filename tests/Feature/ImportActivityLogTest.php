@@ -17,6 +17,7 @@ beforeEach(function (): void {
         $table->id();
         $table->string('log_name')->nullable();
         $table->text('description');
+        $table->nullableMorphs('subject');
         $table->string('causer_type')->nullable();
         $table->unsignedBigInteger('causer_id')->nullable();
         $table->json('properties')->nullable();
@@ -47,6 +48,7 @@ it('sends the history to the import endpoint, leaving out what it was told to', 
     logRow(null, 'created');
     logRow('auth', 'login', causer: 3);
     logRow('navigation', 'page_view');
+    logRow('edge_cache', 'cache_snapshot', ['hits' => 9]);
 
     $this->artisan('livedash:import-activity-log', ['--skip-causer' => '1, 2'])
         ->expectsOutputToContain('Sent 3 events, up to row 6.')
