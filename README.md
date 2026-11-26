@@ -5,9 +5,23 @@ they happen. PHP 8.3+, Laravel 12 or 13.
 
 ## Install
 
-```bash
-composer require livedash/laravel
+The package is not on Packagist yet: add its repository to the app's
+`composer.json` first.
+
+```json
+"repositories": [
+    { "type": "vcs", "url": "https://github.com/alexbabintsev/livedash-laravel.git" }
+]
 ```
+
+```bash
+composer require livedash/laravel:dev-main
+```
+
+The repository is private: Composer needs a GitHub token with read access,
+on your machine (`composer config --global github-oauth.github.com <token>`)
+and in a Docker build or CI job (`COMPOSER_AUTH` with
+`{"github-oauth": {"github.com": "<token>"}}`, as a build secret).
 
 Add the site's keys (livedash, site settings, "API keys") to `.env`:
 
