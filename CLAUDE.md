@@ -6,7 +6,7 @@ on 2026-11-26 so the user's sites can install it through a Composer `vcs`
 repository. Part of the mettr project folder (`~/Projects/mettr`): the app
 is `../www` (read its CLAUDE.md and `docs/spec.md` for what mettr is), the
 plain PHP client `../php`, the npm package `../js`. The GitHub repo is to
-be `alexbabintsev/mettr-laravel`.
+be `mettrhq/laravel` (private).
 
 - Runs inside customers' apps: PHP 8.3+, Laravel 12 and 13. Nothing it does
   may break or slow the host app: sending never throws, never blocks the

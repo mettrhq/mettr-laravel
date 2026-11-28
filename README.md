@@ -10,7 +10,7 @@ The package is not on Packagist yet: add its repository to the app's
 
 ```json
 "repositories": [
-    { "type": "vcs", "url": "https://github.com/alexbabintsev/mettr-laravel.git" }
+    { "type": "vcs", "url": "https://github.com/mettrhq/laravel.git" }
 ]
 ```
 
