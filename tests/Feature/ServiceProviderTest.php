@@ -12,10 +12,10 @@ use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
-use Livedash\Laravel\Client;
-use Livedash\Laravel\Exceptions\DeliveryFailed;
-use Livedash\Laravel\Jobs\SendEvents;
-use Livedash\Laravel\LivedashServiceProvider;
+use Mettr\Laravel\Client;
+use Mettr\Laravel\Exceptions\DeliveryFailed;
+use Mettr\Laravel\Jobs\SendEvents;
+use Mettr\Laravel\MettrServiceProvider;
 use Mockery\MockInterface;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
@@ -38,23 +38,23 @@ function queueJob(string $class): Job
     return $job;
 }
 
-describe('@livedash', function (): void {
+describe('@mettr', function (): void {
     it('writes the script tag through the app\'s own path', function (): void {
-        expect(Blade::render('@livedash'))
+        expect(Blade::render('@mettr'))
             ->toBe('<script defer data-key="pk_public" data-api="/_live/events" src="/_live/script.js"></script>');
     });
 
-    it('points at livedash itself without a proxy path, escaping the key', function (): void {
-        config(['livedash.proxy_path' => null, 'livedash.public_key' => 'pk_"x']);
+    it('points at mettr itself without a proxy path, escaping the key', function (): void {
+        config(['mettr.proxy_path' => null, 'mettr.public_key' => 'pk_"x']);
 
-        expect(LivedashServiceProvider::scriptTag())
-            ->toBe('<script defer data-key="pk_&quot;x" src="https://livedash.test/script.js"></script>');
+        expect(MettrServiceProvider::scriptTag())
+            ->toBe('<script defer data-key="pk_&quot;x" src="https://mettr.test/script.js"></script>');
     });
 
     it('writes nothing while off or without a public key', function (string $key, mixed $value): void {
-        config(['livedash.'.$key => $value]);
+        config(['mettr.'.$key => $value]);
 
-        expect(LivedashServiceProvider::scriptTag())->toBe('');
+        expect(MettrServiceProvider::scriptTag())->toBe('');
     })->with([
         'off' => ['enabled', false],
         'no key' => ['public_key', null],
@@ -63,13 +63,13 @@ describe('@livedash', function (): void {
 });
 
 it('registers no proxy routes without a proxy path', function (): void {
-    config(['livedash.proxy_path' => null]);
+    config(['mettr.proxy_path' => null]);
     Route::setRoutes(new RouteCollection);
 
-    (new LivedashServiceProvider(app()))->boot();
+    (new MettrServiceProvider(app()))->boot();
 
-    expect(Route::has('livedash.events'))->toBeFalse()
-        ->and(Route::has('livedash.script'))->toBeFalse();
+    expect(Route::has('mettr.events'))->toBeFalse()
+        ->and(Route::has('mettr.script'))->toBeFalse();
 });
 
 it('records sign-ins and sign-ups with the user', function (): void {
@@ -82,7 +82,7 @@ it('records sign-ins and sign-ups with the user', function (): void {
 });
 
 it('records no sign-ins or sign-ups when told not to', function (): void {
-    config(['livedash.track.logins' => false, 'livedash.track.signups' => false]);
+    config(['mettr.track.logins' => false, 'mettr.track.signups' => false]);
 
     event(new Login('web', $this->user(5), false));
     event(new Registered($this->user(6)));
@@ -97,7 +97,7 @@ it('takes no user whose id is not a value', function (): void {
 });
 
 it('records a failed job and sends it when the job ends', function (): void {
-    fakeLivedash();
+    fakeMettr();
 
     event(new JobFailed('redis', queueJob('App\\Jobs\\SendInvoice'), new RuntimeException('secret detail')));
 
@@ -112,14 +112,14 @@ it('records a failed job and sends it when the job ends', function (): void {
 it('never reports its own failed batch, nor failed jobs when told not to', function (): void {
     event(new JobFailed('redis', queueJob(SendEvents::class), DeliveryFailed::batch()));
 
-    config(['livedash.track.failed_jobs' => false]);
+    config(['mettr.track.failed_jobs' => false]);
     event(new JobFailed('redis', queueJob('App\\Jobs\\SendInvoice'), new RuntimeException));
 
     expect(pending())->toBe([]);
 });
 
 it('sends what a job or a command recorded when it ends', function (): void {
-    fakeLivedash();
+    fakeMettr();
 
     resolve(Client::class)->event('one');
     event(new JobProcessed('redis', queueJob('App\\Jobs\\SendInvoice')));
@@ -140,7 +140,7 @@ it('records a reported exception by its class, never its message', function (): 
 it('reports neither its own delivery failures nor exceptions when told not to', function (): void {
     report(DeliveryFailed::batch());
 
-    config(['livedash.track.exceptions' => false]);
+    config(['mettr.track.exceptions' => false]);
     report(new RuntimeException('x'));
 
     expect(pending())->toBe([]);
@@ -154,6 +154,6 @@ it('leaves an exception handler of its own kind alone', function (): void {
 });
 
 it('publishes its config', function (): void {
-    expect(LivedashServiceProvider::pathsToPublish(LivedashServiceProvider::class, 'livedash-config'))
+    expect(MettrServiceProvider::pathsToPublish(MettrServiceProvider::class, 'mettr-config'))
         ->toHaveCount(1);
 });

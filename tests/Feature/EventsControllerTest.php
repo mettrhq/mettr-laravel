@@ -8,11 +8,11 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
-use Livedash\Laravel\Client;
-use Livedash\Laravel\Http\Controllers\EventsController;
+use Mettr\Laravel\Client;
+use Mettr\Laravel\Http\Controllers\EventsController;
 
 beforeEach(function (): void {
-    Http::fake(['livedash.test/*' => Http::response(['accepted' => 1], 202)]);
+    Http::fake(['mettr.test/*' => Http::response(['accepted' => 1], 202)]);
 });
 
 it('passes a page view on with the secret key and the visitor\'s address', function (): void {
@@ -69,7 +69,7 @@ it('refuses another site\'s key and a body that is not JSON', function (string $
 ]);
 
 it('refuses everything while the app has no public key', function (): void {
-    config(['livedash.public_key' => null]);
+    config(['mettr.public_key' => null]);
 
     $this->beacon((string) json_encode(['type' => 'pageview', 'url' => 'https://x.test/']))->assertForbidden();
 });
@@ -83,7 +83,7 @@ it('refuses a body over 64 KB', function (): void {
 
 it('carries the signed-in user, and sends nothing for staff', function (): void {
     Gate::define('staff', fn (Authenticatable $user): bool => $user->getAuthIdentifier() === 1);
-    config(['livedash.staff_gate' => 'staff']);
+    config(['mettr.staff_gate' => 'staff']);
     $body = (string) json_encode(['key' => 'pk_public', 'type' => 'pageview', 'url' => 'https://shop.test/']);
 
     $this->actingAs($this->user(5));
@@ -99,7 +99,7 @@ it('carries the signed-in user, and sends nothing for staff', function (): void 
 });
 
 it('needs no CSRF token, keeps the session and is rate limited', function (): void {
-    $route = Route::getRoutes()->getByName('livedash.events');
+    $route = Route::getRoutes()->getByName('mettr.events');
 
     expect($route?->excludedMiddleware())->toContain(ValidateCsrfToken::class)
         ->and($route?->middleware())->toBe(['web', 'throttle:300,1']);

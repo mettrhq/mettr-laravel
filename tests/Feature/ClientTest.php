@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Livedash\Laravel\Client;
-use Livedash\Laravel\Facades\Live;
-use Livedash\Laravel\Jobs\SendEvents;
+use Mettr\Laravel\Client;
+use Mettr\Laravel\Facades\Live;
+use Mettr\Laravel\Jobs\SendEvents;
 
 function client(): Client
 {
@@ -66,7 +66,7 @@ it('takes a user id given for the event over the signed-in one', function (): vo
 });
 
 it('records nothing while off or without a secret key', function (string $key, mixed $value): void {
-    config(['livedash.'.$key => $value]);
+    config(['mettr.'.$key => $value]);
 
     client()->event('upgrade');
 
@@ -80,7 +80,7 @@ it('records nothing while off or without a secret key', function (string $key, m
 
 it('records nothing for staff by the configured gate', function (): void {
     Gate::define('staff', fn (Authenticatable $user): bool => $user->getAuthIdentifier() === 1);
-    config(['livedash.staff_gate' => 'staff']);
+    config(['mettr.staff_gate' => 'staff']);
 
     Auth::setUser($this->user(1));
     client()->event('upgrade');
@@ -95,7 +95,7 @@ it('records nothing for staff by the configured gate', function (): void {
 });
 
 it('treats a guest as not staff', function (): void {
-    config(['livedash.staff_gate' => 'staff']);
+    config(['mettr.staff_gate' => 'staff']);
 
     expect(client()->isStaff())->toBeFalse();
 });
@@ -141,7 +141,7 @@ it('leaves out the request in a console command', function (): void {
 });
 
 it('sends what it collected once the response has gone, in batches of 100', function (): void {
-    Http::fake(['livedash.test/*' => Http::response(['accepted' => 1], 202)]);
+    Http::fake(['mettr.test/*' => Http::response(['accepted' => 1], 202)]);
 
     foreach (range(1, 150) as $index) {
         client()->event('tick', ['n' => $index]);
@@ -153,7 +153,7 @@ it('sends what it collected once the response has gone, in batches of 100', func
 
     expect(client()->pending())->toBe([]);
     Http::assertSentCount(2);
-    Http::assertSent(fn (HttpRequest $request): bool => $request->url() === 'https://livedash.test/api/v1/events'
+    Http::assertSent(fn (HttpRequest $request): bool => $request->url() === 'https://mettr.test/api/v1/events'
         && $request->hasHeader('Authorization', 'Bearer sk_secret')
         && count($request['events']) === 100);
 
@@ -166,7 +166,7 @@ it('sends what it collected once the response has gone, in batches of 100', func
 
 it('hands the batches to a queue when one is set', function (): void {
     Bus::fake();
-    config(['livedash.queue' => 'redis']);
+    config(['mettr.queue' => 'redis']);
 
     client()->event('upgrade');
     client()->flush();
@@ -175,21 +175,21 @@ it('hands the batches to a queue when one is set', function (): void {
 });
 
 it('logs a refused batch without its payload, and never throws', function (): void {
-    Http::fake(['livedash.test/*' => Http::response(['message' => 'The type is not valid.'], 422)]);
+    Http::fake(['mettr.test/*' => Http::response(['message' => 'The type is not valid.'], 422)]);
     Log::spy();
 
     expect(client()->send([['type' => 'event', 'name' => 'secret thing']]))->toBeFalse();
 
-    Log::shouldHaveReceived('warning')->once()->with('livedash refused a batch', ['status' => 422, 'message' => 'The type is not valid.']);
+    Log::shouldHaveReceived('warning')->once()->with('mettr refused a batch', ['status' => 422, 'message' => 'The type is not valid.']);
 });
 
-it('logs livedash being out of reach', function (): void {
+it('logs mettr being out of reach', function (): void {
     Http::fake(fn () => throw new ConnectionException('timed out'));
     Log::spy();
 
     expect(client()->send([['type' => 'event', 'name' => 'x']]))->toBeFalse();
 
-    Log::shouldHaveReceived('warning')->once()->with('livedash could not be reached', ['error' => ConnectionException::class]);
+    Log::shouldHaveReceived('warning')->once()->with('mettr could not be reached', ['error' => ConnectionException::class]);
 });
 
 it('sends nothing without events or a secret key', function (): void {
@@ -197,7 +197,7 @@ it('sends nothing without events or a secret key', function (): void {
 
     expect(client()->send([]))->toBeFalse();
 
-    config(['livedash.secret_key' => null]);
+    config(['mettr.secret_key' => null]);
 
     expect(client()->send([['type' => 'event', 'name' => 'x']]))->toBeFalse();
     Http::assertNothingSent();

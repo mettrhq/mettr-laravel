@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Livedash\Laravel;
+namespace Mettr\Laravel;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Foundation\Application;
@@ -10,17 +10,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Livedash\Laravel\Jobs\SendEvents;
+use Mettr\Laravel\Jobs\SendEvents;
 use Throwable;
 
 /**
  * Collects a request's events and sends them in one batch once the response
- * has gone, so the visitor never waits on livedash; or hands them to a
+ * has gone, so the visitor never waits on mettr; or hands them to a
  * queue. Sending never throws into the app: a failure is logged, without
  * the payload.
  *
  * Each event carries the visitor's address, browser and signed-in user, as
- * the request saw them; livedash uses the address for the place and the
+ * the request saw them; mettr uses the address for the place and the
  * visitor hash and keeps nothing of it.
  */
 final class Client
@@ -93,7 +93,7 @@ final class Client
 
         foreach (array_chunk($events, self::MAX_BATCH) as $batch) {
             /** @var string|null $queue */
-            $queue = config('livedash.queue');
+            $queue = config('mettr.queue');
 
             $queue === null
                 ? $this->send($batch)
@@ -102,14 +102,14 @@ final class Client
     }
 
     /**
-     * POST a batch to livedash with the secret key.
+     * POST a batch to mettr with the secret key.
      *
      * @param  list<array<string, mixed>>  $events
      */
     public function send(array $events, string $path = '/api/v1/events'): bool
     {
         /** @var string|null $secret */
-        $secret = config('livedash.secret_key');
+        $secret = config('mettr.secret_key');
 
         if ($events === [] || $secret === null || $secret === '') {
             return false;
@@ -117,9 +117,9 @@ final class Client
 
         try {
             /** @var int $timeout */
-            $timeout = config('livedash.timeout');
+            $timeout = config('mettr.timeout');
             /** @var string $endpoint */
-            $endpoint = config('livedash.endpoint');
+            $endpoint = config('mettr.endpoint');
 
             $response = Http::withToken($secret)
                 ->acceptJson()
@@ -130,9 +130,9 @@ final class Client
                 return true;
             }
 
-            Log::warning('livedash refused a batch', ['status' => $response->status(), 'message' => $response->json('message')]);
+            Log::warning('mettr refused a batch', ['status' => $response->status(), 'message' => $response->json('message')]);
         } catch (Throwable $exception) {
-            Log::warning('livedash could not be reached', ['error' => $exception::class]);
+            Log::warning('mettr could not be reached', ['error' => $exception::class]);
         }
 
         return false;
@@ -148,9 +148,9 @@ final class Client
 
     public function enabled(): bool
     {
-        $secret = config('livedash.secret_key');
+        $secret = config('mettr.secret_key');
 
-        return config('livedash.enabled') === true && is_string($secret) && $secret !== '';
+        return config('mettr.enabled') === true && is_string($secret) && $secret !== '';
     }
 
     /**
@@ -159,7 +159,7 @@ final class Client
     public function isStaff(): bool
     {
         /** @var string|null $gate */
-        $gate = config('livedash.staff_gate');
+        $gate = config('mettr.staff_gate');
 
         return $gate !== null && $gate !== '' && $this->userId() !== null && Gate::allows($gate);
     }

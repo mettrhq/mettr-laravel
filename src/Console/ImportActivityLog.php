@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Livedash\Laravel\Console;
+namespace Mettr\Laravel\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
-use Livedash\Laravel\ActivityLogMapper;
-use Livedash\Laravel\Client;
+use Mettr\Laravel\ActivityLogMapper;
+use Mettr\Laravel\Client;
 
 /**
- * Sends the history in activity_log to livedash (POST /api/v1/import), in
+ * Sends the history in activity_log to mettr (POST /api/v1/import), in
  * id order, a thousand events at a time. Each event carries its row id, so
  * running it again adds nothing twice; --after resumes where a run stopped.
  *
@@ -28,7 +28,7 @@ final class ImportActivityLog extends Command
     /** Seconds to wait before each try of a batch. */
     public const array WAITS = [0, 5, 30];
 
-    protected $signature = 'livedash:import-activity-log
+    protected $signature = 'mettr:import-activity-log
         {--table=activity_log : The activity log table}
         {--connection= : The database connection, if not the default}
         {--after=0 : Start after this row id (to resume)}
@@ -37,7 +37,7 @@ final class ImportActivityLog extends Command
         {--timezone= : The zone created_at was written in (default: app.timezone)}
         {--dry-run : Count what would be sent, and send nothing}';
 
-    protected $description = 'Import the activity_log history into livedash';
+    protected $description = 'Import the activity_log history into mettr';
 
     private int|string $resumeAfter = 0;
 
@@ -46,7 +46,7 @@ final class ImportActivityLog extends Command
         $dryRun = $this->option('dry-run') === true;
 
         if (! $dryRun && ! $client->enabled()) {
-            $this->components->error('Set LIVEDASH_SECRET_KEY and enable livedash first.');
+            $this->components->error('Set METTR_SECRET_KEY and enable mettr first.');
 
             return self::FAILURE;
         }
@@ -125,7 +125,7 @@ final class ImportActivityLog extends Command
         }
 
         $this->components->error(sprintf(
-            'livedash did not take the batch after row %s (the reason is in the log). Run again with --after=%s.',
+            'mettr did not take the batch after row %s (the reason is in the log). Run again with --after=%s.',
             $this->resumeAfter,
             $this->resumeAfter,
         ));

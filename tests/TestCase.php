@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Livedash\Laravel\Tests;
+namespace Mettr\Laravel\Tests;
 
 use Illuminate\Auth\GenericUser;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
-use Livedash\Laravel\LivedashServiceProvider;
+use Mettr\Laravel\MettrServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,7 +19,7 @@ abstract class TestCase extends Orchestra
     {
         parent::setUp();
 
-        // Nothing leaves a test for the real livedash.
+        // Nothing leaves a test for the real mettr.
         Http::preventStrayRequests();
     }
 
@@ -28,7 +28,7 @@ abstract class TestCase extends Orchestra
      */
     protected function getPackageProviders($app): array
     {
-        return [LivedashServiceProvider::class];
+        return [MettrServiceProvider::class];
     }
 
     /**
@@ -39,11 +39,11 @@ abstract class TestCase extends Orchestra
         /** @var Repository $config */
         $config = $app->make('config');
 
-        $config->set('livedash.enabled', true);
-        $config->set('livedash.endpoint', 'https://livedash.test');
-        $config->set('livedash.secret_key', 'sk_secret');
-        $config->set('livedash.public_key', 'pk_public');
-        $config->set('livedash.response_time_sample', 0.0);
+        $config->set('mettr.enabled', true);
+        $config->set('mettr.endpoint', 'https://mettr.test');
+        $config->set('mettr.secret_key', 'sk_secret');
+        $config->set('mettr.public_key', 'pk_public');
+        $config->set('mettr.response_time_sample', 0.0);
     }
 
     /**

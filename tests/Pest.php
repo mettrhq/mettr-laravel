@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Livedash\Laravel\Tests\TestCase;
+use Mettr\Laravel\Tests\TestCase;
 
 pest()->extend(TestCase::class)->in('Feature', 'Unit');
 
 /**
- * livedash, taking every batch.
+ * mettr, taking every batch.
  */
-function fakeLivedash(): void
+function fakeMettr(): void
 {
-    Http::fake(['livedash.test/*' => Http::response(['accepted' => 1], 202)]);
+    Http::fake(['mettr.test/*' => Http::response(['accepted' => 1], 202)]);
 }
 
 /**
- * Every event sent to the fake livedash, in order.
+ * Every event sent to the fake mettr, in order.
  *
  * @return list<array<string, mixed>>
  */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 
 beforeEach(function (): void {
-    fakeLivedash();
+    fakeMettr();
 
     Route::get('/pricing', fn (): string => 'ok')->name('pricing');
     Route::get('/posts/{post}', fn (): string => 'ok');
@@ -20,7 +20,7 @@ it('records a 404, for a dead route and for a URL no route matches', function (s
 })->with(['/gone', '/wp-login.php']);
 
 it('records no 404 when told not to', function (): void {
-    config(['livedash.track.not_found' => false]);
+    config(['mettr.track.not_found' => false]);
 
     $this->get('/wp-login.php')->assertNotFound();
 
@@ -28,7 +28,7 @@ it('records no 404 when told not to', function (): void {
 });
 
 it('sends the response time of a sample of requests', function (string $url, string $route, int $status): void {
-    config(['livedash.response_time_sample' => 1.0]);
+    config(['mettr.response_time_sample' => 1.0]);
 
     $this->get($url);
 
@@ -43,7 +43,7 @@ it('sends the response time of a sample of requests', function (string $url, str
 ]);
 
 it('leaves its own proxy path alone', function (): void {
-    config(['livedash.response_time_sample' => 1.0]);
+    config(['mettr.response_time_sample' => 1.0]);
 
     $this->call('POST', '/_live/events', content: 'nope')->assertForbidden();
 

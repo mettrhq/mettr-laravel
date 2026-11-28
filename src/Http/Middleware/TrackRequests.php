@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Livedash\Laravel\Http\Middleware;
+namespace Mettr\Laravel\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Livedash\Laravel\Client;
+use Mettr\Laravel\Client;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -27,18 +27,18 @@ final readonly class TrackRequests
         $response = $next($request);
 
         /** @var string|null $proxy */
-        $proxy = config('livedash.proxy_path');
+        $proxy = config('mettr.proxy_path');
 
         if ($proxy !== null && $request->is($proxy.'/*')) {
             return $response;
         }
 
-        if ($response->getStatusCode() === 404 && config('livedash.track.not_found') === true) {
+        if ($response->getStatusCode() === 404 && config('mettr.track.not_found') === true) {
             $this->client->error('404');
         }
 
         /** @var float $sample */
-        $sample = config('livedash.response_time_sample');
+        $sample = config('mettr.response_time_sample');
 
         if ($sample > 0 && mt_rand() / mt_getrandmax() < $sample) {
             $this->client->event('response_time', [

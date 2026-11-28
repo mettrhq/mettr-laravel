@@ -1,4 +1,4 @@
-# Pun formats, lints and analyses the package (as in the livedash app). The
+# Pun formats, lints and analyses the package (as in the mettr app). The
 # SDK runs in the customer's app: PHP 8.3 and up, so no rule may suggest
 # what came later. Pun is 0.x: pinned in composer.json, updated on purpose.
 
@@ -33,7 +33,7 @@ sets = [
 [analyse]
 preset = "phpstan/level_8"
 
-# config/livedash.php is the package's config file (merged and published),
+# config/mettr.php is the package's config file (merged and published),
 # where env() belongs; Pun looks for an app's config directory only.
 [[analyse.ignore]]
 rule = "laravel/no-env-outside-config"

@@ -1,14 +1,16 @@
 # CLAUDE.md
 
-The Laravel SDK of livedash (`livedash/laravel`), moved out of the app repo
+The Laravel SDK of mettr (`mettr/laravel`; mettr is always written in lower
+case, and was called livedash until 2026-11-28), moved out of the app repo
 (`~/Projects/livedash/www`, read its CLAUDE.md and `docs/spec.md` for what
-livedash is) on 2026-11-26 so the user's sites can install it through a
-Composer `vcs` repository.
+mettr is) on 2026-11-26 so the user's sites can install it through a
+Composer `vcs` repository. The folder keeps its old name until the user
+moves it; the GitHub repo is to be `alexbabintsev/mettr-laravel`.
 
 - Runs inside customers' apps: PHP 8.3+, Laravel 12 and 13. Nothing it does
   may break or slow the host app: sending never throws, never blocks the
   response, and logs failures without the payload.
-- Security as in the app: the raw IP only travels to livedash, never into
+- Security as in the app: the raw IP only travels to mettr, never into
   logs; exception messages, request bodies and other headers are never sent;
   the proxy lets through only what a public key may send.
 - The ingest contract lives in the app (`app/Ingest/EventPayload.php`): keep

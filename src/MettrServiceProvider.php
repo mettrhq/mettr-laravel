@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Livedash\Laravel;
+namespace Mettr\Laravel;
 
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
@@ -18,29 +18,29 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
-use Livedash\Laravel\Console\ImportActivityLog;
-use Livedash\Laravel\Exceptions\DeliveryFailed;
-use Livedash\Laravel\Http\Controllers\EventsController;
-use Livedash\Laravel\Http\Controllers\ScriptController;
-use Livedash\Laravel\Http\Middleware\TrackRequests;
-use Livedash\Laravel\Jobs\SendEvents;
+use Mettr\Laravel\Console\ImportActivityLog;
+use Mettr\Laravel\Exceptions\DeliveryFailed;
+use Mettr\Laravel\Http\Controllers\EventsController;
+use Mettr\Laravel\Http\Controllers\ScriptController;
+use Mettr\Laravel\Http\Middleware\TrackRequests;
+use Mettr\Laravel\Jobs\SendEvents;
 use Throwable;
 
-final class LivedashServiceProvider extends ServiceProvider
+final class MettrServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/livedash.php', 'livedash');
+        $this->mergeConfigFrom(__DIR__.'/../config/mettr.php', 'mettr');
         $this->app->singleton(Client::class);
     }
 
     public function boot(): void
     {
-        $this->publishes([__DIR__.'/../config/livedash.php' => config_path('livedash.php')], 'livedash-config');
+        $this->publishes([__DIR__.'/../config/mettr.php' => config_path('mettr.php')], 'mettr-config');
         $this->commands([ImportActivityLog::class]);
 
         $this->registerRoutes();
-        Blade::directive('livedash', static fn (): string => '<?php echo \\'.self::class.'::scriptTag(); ?>');
+        Blade::directive('mettr', static fn (): string => '<?php echo \\'.self::class.'::scriptTag(); ?>');
         $this->registerListeners();
         $this->registerExceptionReporting();
 
@@ -64,36 +64,36 @@ final class LivedashServiceProvider extends ServiceProvider
     private function registerRoutes(): void
     {
         /** @var string|null $path */
-        $path = config('livedash.proxy_path');
+        $path = config('mettr.proxy_path');
 
         if ($path === null || $path === '') {
             return;
         }
 
-        Route::get($path.'/script.js', ScriptController::class)->name('livedash.script');
+        Route::get($path.'/script.js', ScriptController::class)->name('mettr.script');
 
         Route::post($path.'/events', EventsController::class)
             ->middleware(['web', 'throttle:300,1'])
             ->withoutMiddleware(ValidateCsrfToken::class)
-            ->name('livedash.events');
+            ->name('mettr.events');
     }
 
     /**
-     * What @livedash writes in the <head>: the script tag with the site's
-     * public key, or nothing while livedash is off.
+     * What @mettr writes in the <head>: the script tag with the site's
+     * public key, or nothing while mettr is off.
      */
     public static function scriptTag(): string
     {
-        $publicKey = config('livedash.public_key');
+        $publicKey = config('mettr.public_key');
 
-        if (config('livedash.enabled') !== true || ! is_string($publicKey) || $publicKey === '') {
+        if (config('mettr.enabled') !== true || ! is_string($publicKey) || $publicKey === '') {
             return '';
         }
 
         /** @var string|null $path */
-        $path = config('livedash.proxy_path');
+        $path = config('mettr.proxy_path');
         /** @var string $endpoint */
-        $endpoint = config('livedash.endpoint');
+        $endpoint = config('mettr.endpoint');
 
         $attributes = $path === null || $path === ''
             ? ['data-key' => $publicKey, 'src' => $endpoint.'/script.js']
@@ -111,13 +111,13 @@ final class LivedashServiceProvider extends ServiceProvider
     private function registerListeners(): void
     {
         Event::listen(Login::class, function (Login $event): void {
-            if (config('livedash.track.logins') === true) {
+            if (config('mettr.track.logins') === true) {
                 $this->client()->event('login', [], $this->id($event->user->getAuthIdentifier()));
             }
         });
 
         Event::listen(Registered::class, function (Registered $event): void {
-            if (config('livedash.track.signups') === true) {
+            if (config('mettr.track.signups') === true) {
                 $this->client()->event('signup', [], $this->id($event->user->getAuthIdentifier()));
             }
         });
@@ -126,7 +126,7 @@ final class LivedashServiceProvider extends ServiceProvider
             $job = $event->job->resolveName();
 
             // Our own batch failing must not report itself, round and round.
-            if (config('livedash.track.failed_jobs') === true && $job !== SendEvents::class) {
+            if (config('mettr.track.failed_jobs') === true && $job !== SendEvents::class) {
                 $this->client()->event('job_failed', [
                     'job' => $job,
                     'queue' => $event->job->getQueue(),
@@ -154,7 +154,7 @@ final class LivedashServiceProvider extends ServiceProvider
             }
 
             $handler->reportable(function (Throwable $exception): void {
-                if (config('livedash.track.exceptions') === true && ! $exception instanceof DeliveryFailed) {
+                if (config('mettr.track.exceptions') === true && ! $exception instanceof DeliveryFailed) {
                     $this->client()->error('exception', ['class' => $exception::class]);
                 }
             });

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Sleep;
-use Livedash\Laravel\Console\ImportActivityLog;
+use Mettr\Laravel\Console\ImportActivityLog;
 
 beforeEach(function (): void {
     Sleep::fake();
@@ -41,7 +41,7 @@ function logRow(?string $log, string $description, array $properties = [], ?int 
 }
 
 it('sends the history to the import endpoint, leaving out what it was told to', function (): void {
-    fakeLivedash();
+    fakeMettr();
     logRow('navigation', 'page_view', ['url' => 'https://shop.test/'], 3);
     logRow('response_times', 'request', ['ms' => 40]);
     logRow('navigation', 'page_view', ['url' => 'https://shop.test/admin'], 1);
@@ -50,20 +50,20 @@ it('sends the history to the import endpoint, leaving out what it was told to', 
     logRow('navigation', 'page_view');
     logRow('edge_cache', 'cache_snapshot', ['hits' => 9]);
 
-    $this->artisan('livedash:import-activity-log', ['--skip-causer' => '1, 2'])
+    $this->artisan('mettr:import-activity-log', ['--skip-causer' => '1, 2'])
         ->expectsOutputToContain('Sent 3 events, up to row 6.')
         ->assertSuccessful();
 
-    Http::assertSent(fn (HttpRequest $request): bool => $request->url() === 'https://livedash.test/api/v1/import');
+    Http::assertSent(fn (HttpRequest $request): bool => $request->url() === 'https://mettr.test/api/v1/import');
     expect(array_column(sentEvents(), 'source_id'))->toBe(['activity_log:1', 'activity_log:4', 'activity_log:5']);
 });
 
 it('resumes after a row, in another zone and from another table and connection', function (): void {
-    fakeLivedash();
+    fakeMettr();
     logRow('auth', 'login');
     logRow('auth', 'logout');
 
-    $this->artisan('livedash:import-activity-log', [
+    $this->artisan('mettr:import-activity-log', [
         '--after' => 1,
         '--timezone' => 'Europe/Kyiv',
         '--table' => 'activity_log',
@@ -76,13 +76,13 @@ it('resumes after a row, in another zone and from another table and connection',
 });
 
 it('sends a thousand at a time', function (): void {
-    fakeLivedash();
+    fakeMettr();
 
     foreach (range(1, ImportActivityLog::BATCH + 1) as $index) {
         logRow('auth', 'login');
     }
 
-    $this->artisan('livedash:import-activity-log')
+    $this->artisan('mettr:import-activity-log')
         ->expectsOutputToContain('Sent 1001 events, up to row 1001.')
         ->assertSuccessful();
 
@@ -91,13 +91,13 @@ it('sends a thousand at a time', function (): void {
 
 it('counts without sending on a dry run, even while off', function (): void {
     Http::fake();
-    config(['livedash.enabled' => false]);
+    config(['mettr.enabled' => false]);
 
     foreach (range(1, ImportActivityLog::BATCH + 1) as $index) {
         logRow('auth', 'login');
     }
 
-    $this->artisan('livedash:import-activity-log', ['--dry-run' => true])
+    $this->artisan('mettr:import-activity-log', ['--dry-run' => true])
         ->expectsOutputToContain('Would send 1001 events, up to row 1001.')
         ->assertSuccessful();
 
@@ -105,23 +105,23 @@ it('counts without sending on a dry run, even while off', function (): void {
 });
 
 it('says so when there is nothing to send', function (): void {
-    fakeLivedash();
+    fakeMettr();
 
-    $this->artisan('livedash:import-activity-log')
+    $this->artisan('mettr:import-activity-log')
         ->expectsOutputToContain('Sent 0 events.')
         ->assertSuccessful();
 });
 
-it('needs livedash to be on with a secret key', function (): void {
-    config(['livedash.secret_key' => null]);
+it('needs mettr to be on with a secret key', function (): void {
+    config(['mettr.secret_key' => null]);
 
-    $this->artisan('livedash:import-activity-log')
-        ->expectsOutputToContain('Set LIVEDASH_SECRET_KEY')
+    $this->artisan('mettr:import-activity-log')
+        ->expectsOutputToContain('Set METTR_SECRET_KEY')
         ->assertFailed();
 });
 
 it('tries a refused batch three times, then says where to resume', function (): void {
-    Http::fake(['livedash.test/*' => Http::sequence()
+    Http::fake(['mettr.test/*' => Http::sequence()
         ->push(['accepted' => 1000], 202)
         ->push(status: 503)
         ->push(status: 503)
@@ -131,7 +131,7 @@ it('tries a refused batch three times, then says where to resume', function (): 
         logRow('auth', 'login');
     }
 
-    $this->artisan('livedash:import-activity-log')
+    $this->artisan('mettr:import-activity-log')
         ->expectsOutputToContain('Run again with --after=1000.')
         ->assertFailed();
 
@@ -139,14 +139,14 @@ it('tries a refused batch three times, then says where to resume', function (): 
     Sleep::assertSequence([Sleep::for(0)->seconds(), Sleep::for(0)->seconds(), Sleep::for(5)->seconds(), Sleep::for(30)->seconds()]);
 });
 
-it('stops at the first batch livedash will not take', function (): void {
-    Http::fake(['livedash.test/*' => Http::response(status: 422)]);
+it('stops at the first batch mettr will not take', function (): void {
+    Http::fake(['mettr.test/*' => Http::response(status: 422)]);
 
     foreach (range(1, ImportActivityLog::BATCH) as $index) {
         logRow('auth', 'login');
     }
 
-    $this->artisan('livedash:import-activity-log', ['--after' => 0])
+    $this->artisan('mettr:import-activity-log', ['--after' => 0])
         ->expectsOutputToContain('Run again with --after=0.')
         ->assertFailed();
 });

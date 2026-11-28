@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Livedash\Laravel;
+namespace Mettr\Laravel;
 
 use Carbon\CarbonImmutable;
 
 /**
- * Turns a row of spatie/laravel-activitylog's activity_log into a livedash
+ * Turns a row of spatie/laravel-activitylog's activity_log into a mettr
  * event (spec, section 8c):
  *
  * - navigation/page_view and navigation/view -> pageview
@@ -17,7 +17,7 @@ use Carbon\CarbonImmutable;
  *   (a page view of an entity, written beside the page_view of the visit)
  *
  * The request context in `properties` (ip, user_agent, url, referrer) fills
- * the event's fields; place and network keys are dropped, since livedash
+ * the event's fields; place and network keys are dropped, since mettr
  * places the address itself; the rest become props, after the subject's
  * type and id when the row has one.
  *
@@ -104,7 +104,7 @@ final class ActivityLogMapper
     }
 
     /**
-     * Flat, scalar, named as livedash takes props, and no more than it takes;
+     * Flat, scalar, named as mettr takes props, and no more than it takes;
      * nested values and the request context are left out.
      *
      * @param  array<array-key, mixed>  $properties

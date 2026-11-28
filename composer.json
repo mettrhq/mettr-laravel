@@ -1,6 +1,6 @@
 {
-    "name": "livedash/laravel",
-    "description": "Send a Laravel app's page views, events, errors and sign-ins to livedash, live",
+    "name": "mettr/laravel",
+    "description": "Send a Laravel app's page views, events, errors and sign-ins to mettr, live",
     "type": "library",
     "license": "proprietary",
     "keywords": ["laravel", "analytics", "realtime", "dashboard"],
@@ -24,21 +24,21 @@
     },
     "autoload": {
         "psr-4": {
-            "Livedash\\Laravel\\": "src/"
+            "Mettr\\Laravel\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Livedash\\Laravel\\Tests\\": "tests/"
+            "Mettr\\Laravel\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Livedash\\Laravel\\LivedashServiceProvider"
+                "Mettr\\Laravel\\MettrServiceProvider"
             ],
             "aliases": {
-                "Live": "Livedash\\Laravel\\Facades\\Live"
+                "Live": "Mettr\\Laravel\\Facades\\Live"
             }
         }
     },

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Livedash\Laravel\ActivityLogMapper;
+use Mettr\Laravel\ActivityLogMapper;
 
 /**
  * @param  array<array-key, mixed>  $properties
@@ -113,7 +113,7 @@ it('drops an address that is not one, and properties that are not JSON', functio
     ]);
 });
 
-it('keeps props flat, named as livedash takes them and capped', function (): void {
+it('keeps props flat, named as mettr takes them and capped', function (): void {
     $properties = [
         'nested' => ['a' => 1],
         'bad name!' => 'x',
@@ -136,7 +136,7 @@ it('keeps props flat, named as livedash takes them and capped', function (): voi
         ->and($props)->toMatchArray(['count' => 3, 'paid' => true, 'note' => null]);
 });
 
-it('caps the user agent as livedash does', function (): void {
+it('caps the user agent as mettr does', function (): void {
     $event = (new ActivityLogMapper)->map(activityRow('auth', 'login', ['user_agent' => str_repeat('a', 2000)]));
 
     expect($event['user_agent'] ?? null)->toHaveLength(1000);

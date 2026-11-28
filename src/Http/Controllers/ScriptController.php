@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Livedash\Laravel\Http\Controllers;
+namespace Mettr\Laravel\Http\Controllers;
 
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -10,17 +10,17 @@ use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * GET /_live/script.js: livedash's browser script, from your own domain.
+ * GET /_live/script.js: mettr's browser script, from your own domain.
  * Fetched once an hour and kept in your cache.
  */
 final class ScriptController
 {
-    public const string CACHE_KEY = 'livedash:script';
+    public const string CACHE_KEY = 'mettr:script';
 
     public function __invoke(): Response
     {
         /** @var string $endpoint */
-        $endpoint = config('livedash.endpoint');
+        $endpoint = config('mettr.endpoint');
 
         $script = Cache::get(self::CACHE_KEY);
 
@@ -34,7 +34,7 @@ final class ScriptController
 
             if ($script === null) {
                 // Try again in a minute; the page carries on without it.
-                return $this->javascript('/* livedash is unavailable */', 60);
+                return $this->javascript('/* mettr is unavailable */', 60);
             }
 
             Cache::put(self::CACHE_KEY, $script, 3600);

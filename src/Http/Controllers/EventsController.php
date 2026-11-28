@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Livedash\Laravel\Http\Controllers;
+namespace Mettr\Laravel\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Livedash\Laravel\Client;
+use Mettr\Laravel\Client;
 
 /**
  * POST /_live/events: the browser script's events, through your own domain.
  *
- * They go on to livedash with the secret key, carrying what only your server
+ * They go on to mettr with the secret key, carrying what only your server
  * knows: the visitor's address and browser as they reached you, and the
  * signed-in user (so staff rules apply). Because they leave with the secret
  * key, only what a browser may say passes: the types pageview, event and
@@ -37,7 +37,7 @@ final class EventsController
         }
 
         $body = json_decode($raw, true);
-        $publicKey = config('livedash.public_key');
+        $publicKey = config('mettr.public_key');
 
         if (! is_string($publicKey) || $publicKey === '' || ! is_array($body) || ($body['key'] ?? null) !== $publicKey) {
             return response()->json(['message' => 'Not this site\'s key.'], 403);

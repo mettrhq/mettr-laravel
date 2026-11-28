@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Livedash\Laravel\Jobs;
+namespace Mettr\Laravel\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Livedash\Laravel\Client;
-use Livedash\Laravel\Exceptions\DeliveryFailed;
+use Mettr\Laravel\Client;
+use Mettr\Laravel\Exceptions\DeliveryFailed;
 
 /**
- * A batch of events sent from the queue (config livedash.queue), retried
- * when livedash cannot be reached.
+ * A batch of events sent from the queue (config mettr.queue), retried
+ * when mettr cannot be reached.
  */
 final class SendEvents implements ShouldQueue
 {

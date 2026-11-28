@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Livedash\Laravel\Facades;
+namespace Mettr\Laravel\Facades;
 
 use Illuminate\Support\Facades\Facade;
-use Livedash\Laravel\Client;
+use Mettr\Laravel\Client;
 
 /**
  * @method static void event(string $name, array<string, scalar|null> $props = [], ?string $userId = null)
