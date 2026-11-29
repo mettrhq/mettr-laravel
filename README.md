@@ -63,9 +63,9 @@ Each can be turned off under `track` in the config.
 ## Your own events
 
 ```php
-use Mettr\Laravel\Facades\Live;
+use Mettr\Laravel\Facades\Mettr;
 
-Live::event('upgrade', ['plan' => 'pro']);
+Mettr::event('upgrade', ['plan' => 'pro']);
 ```
 
 Props are flat: up to 30, named with letters, digits, `_`, `.` or `-`, each

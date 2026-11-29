@@ -35,7 +35,7 @@ final class Client
     public function __construct(private readonly Application $app) {}
 
     /**
-     * A custom event: Live::event('signup', ['plan' => 'pro']).
+     * A custom event: Mettr::event('signup', ['plan' => 'pro']).
      *
      * @param  array<string, scalar|null>  $props
      */

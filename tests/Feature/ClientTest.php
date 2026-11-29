@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Mettr\Laravel\Client;
-use Mettr\Laravel\Facades\Live;
+use Mettr\Laravel\Facades\Mettr;
 use Mettr\Laravel\Jobs\SendEvents;
 
 function client(): Client
@@ -32,9 +32,9 @@ it('records an event with what the request knows of the visitor', function (): v
     visitRequest();
     Auth::setUser($this->user(7));
 
-    Live::event('upgrade', ['plan' => 'pro']);
+    Mettr::event('upgrade', ['plan' => 'pro']);
 
-    expect(Live::pending())->toBe([[
+    expect(Mettr::pending())->toBe([[
         'type' => 'event',
         'name' => 'upgrade',
         'props' => ['plan' => 'pro'],

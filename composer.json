@@ -38,7 +38,7 @@
                 "Mettr\\Laravel\\MettrServiceProvider"
             ],
             "aliases": {
-                "Live": "Mettr\\Laravel\\Facades\\Live"
+                "Mettr": "Mettr\\Laravel\\Facades\\Mettr"
             }
         }
     },

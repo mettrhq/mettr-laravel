@@ -15,7 +15,7 @@ use Mettr\Laravel\Client;
  *
  * @see Client
  */
-final class Live extends Facade
+final class Mettr extends Facade
 {
     protected static function getFacadeAccessor(): string
     {
