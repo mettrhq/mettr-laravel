@@ -73,7 +73,7 @@ final class Client
             // An event that says its own address keeps it, even none (a
             // heartbeat's goodbye); otherwise the request's.
             'url' => array_key_exists('url', $event) ? $event['url'] : $request?->fullUrl(),
-            'ip' => $event['ip'] ?? $request?->ip(),
+            'ip' => $event['ip'] ?? ($request instanceof Request ? VisitorIp::of($request) : null),
             'user_agent' => $event['user_agent'] ?? $request?->userAgent(),
             'user_id' => $userId,
             'props' => ($event['props'] ?? []) === [] ? null : $event['props'],
