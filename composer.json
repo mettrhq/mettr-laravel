@@ -6,8 +6,8 @@
     "homepage": "https://mettr.app",
     "keywords": ["laravel", "analytics", "realtime", "live", "dashboard", "events"],
     "support": {
-        "issues": "https://github.com/mettrhq/laravel/issues",
-        "source": "https://github.com/mettrhq/laravel"
+        "issues": "https://github.com/mettrhq/mettr-laravel/issues",
+        "source": "https://github.com/mettrhq/mettr-laravel"
     },
     "require": {
         "php": "^8.3",

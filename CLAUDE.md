@@ -5,7 +5,7 @@ case, and was called livedash until 2026-11-28), moved out of the app repo
 on 2026-11-26. Part of the mettr project folder (`~/Projects/mettr`): the
 app is `../www` (read its CLAUDE.md and `docs/spec.md` for what mettr is),
 the plain PHP client `../php`, the npm package `../js`. Public since
-2026-11-29 (MIT, as `php` and `js`): GitHub repo `mettrhq/laravel`, on
+2026-11-29 (MIT, as `php` and `js`): GitHub repo `mettrhq/mettr-laravel`, on
 Packagist as `mettr/laravel`, versions from `v*` tags (Packagist reads
 them through its GitHub hook). Anything committed here is public.
 
