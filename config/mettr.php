@@ -43,4 +43,13 @@ return [
     // Seconds to wait for mettr before giving up on a batch.
     'timeout' => 3,
 
+    // An app that logs its product events with spatie/laravel-activitylog:
+    // send them as they are written, named as mettr:import-activity-log
+    // names them. Page views, errors and sign-ins are left out (the SDK
+    // sends those itself), and so are the logs in "skip".
+    'activity_log' => [
+        'live' => (bool) env('METTR_ACTIVITY_LOG', false),
+        'skip' => ['auth', 'response_times', 'edge_cache', 'indexing'],
+    ],
+
 ];

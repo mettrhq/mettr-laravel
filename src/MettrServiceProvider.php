@@ -9,6 +9,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as KernelContract;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Foundation\Http\Kernel;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -133,6 +134,14 @@ final class MettrServiceProvider extends ServiceProvider
                     'exception' => $event->exception::class,
                 ]);
             }
+        });
+
+        // The app's own activity log, as it is written (activity_log.live);
+        // the model is the one spatie/laravel-activitylog is set to use.
+        /** @var string $activity */
+        $activity = config('activitylog.activity_model', 'Spatie\\Activitylog\\Models\\Activity');
+        Event::listen('eloquent.created: '.$activity, function (Model $row): void {
+            $this->app->make(ActivityLogMirror::class)($row);
         });
 
         // Queue workers and long commands never reach "terminating" between

@@ -62,6 +62,15 @@ wait on mettr. In queue workers and console commands they go when the job
 or command ends. To send through a queue instead, set `METTR_QUEUE` to a
 queue connection.
 
+An app that already logs its clicks, downloads and likes with
+`spatie/laravel-activitylog` can send them as they are written instead:
+set `METTR_ACTIVITY_LOG=true`. Each row is named as the history import
+names it (`engagement.download`, `ui.quick_view`), so live and imported
+events read the same. Page views, errors and sign-ins are left out, as the
+SDK sends those itself, and so are the logs in `mettr.activity_log.skip`
+(`auth`, `response_times`, `edge_cache`, `indexing`); a row caused by
+staff is not sent.
+
 ## Staff
 
 Define a gate and name it in `METTR_STAFF_GATE`: nothing is sent for
