@@ -5,23 +5,9 @@ they happen. PHP 8.3+, Laravel 12 or 13.
 
 ## Install
 
-The package is not on Packagist yet: add its repository to the app's
-`composer.json` first.
-
-```json
-"repositories": [
-    { "type": "vcs", "url": "https://github.com/mettrhq/laravel.git" }
-]
-```
-
 ```bash
-composer require mettr/laravel:dev-main
+composer require mettr/laravel
 ```
-
-The repository is private: Composer needs a GitHub token with read access,
-on your machine (`composer config --global github-oauth.github.com <token>`)
-and in a Docker build or CI job (`COMPOSER_AUTH` with
-`{"github-oauth": {"github.com": "<token>"}}`, as a build secret).
 
 Add the site's keys (mettr, site settings, "API keys") to `.env`:
 
@@ -118,3 +104,7 @@ headers other than the browser's user agent are never sent.
 composer install
 composer test
 ```
+
+## License
+
+MIT

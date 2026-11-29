@@ -2,8 +2,13 @@
     "name": "mettr/laravel",
     "description": "Send a Laravel app's page views, events, errors and sign-ins to mettr, live",
     "type": "library",
-    "license": "proprietary",
-    "keywords": ["laravel", "analytics", "realtime", "dashboard"],
+    "license": "MIT",
+    "homepage": "https://mettr.app",
+    "keywords": ["laravel", "analytics", "realtime", "live", "dashboard", "events"],
+    "support": {
+        "issues": "https://github.com/mettrhq/laravel/issues",
+        "source": "https://github.com/mettrhq/laravel"
+    },
     "require": {
         "php": "^8.3",
         "illuminate/auth": "^12.0|^13.0",

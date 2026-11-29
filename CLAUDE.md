@@ -2,11 +2,12 @@
 
 The Laravel SDK of mettr (`mettr/laravel`; mettr is always written in lower
 case, and was called livedash until 2026-11-28), moved out of the app repo
-on 2026-11-26 so the user's sites can install it through a Composer `vcs`
-repository. Part of the mettr project folder (`~/Projects/mettr`): the app
-is `../www` (read its CLAUDE.md and `docs/spec.md` for what mettr is), the
-plain PHP client `../php`, the npm package `../js`. The GitHub repo is to
-be `mettrhq/laravel` (private).
+on 2026-11-26. Part of the mettr project folder (`~/Projects/mettr`): the
+app is `../www` (read its CLAUDE.md and `docs/spec.md` for what mettr is),
+the plain PHP client `../php`, the npm package `../js`. Public since
+2026-11-29 (MIT, as `php` and `js`): GitHub repo `mettrhq/laravel`, on
+Packagist as `mettr/laravel`, versions from `v*` tags (Packagist reads
+them through its GitHub hook). Anything committed here is public.
 
 - Runs inside customers' apps: PHP 8.3+, Laravel 12 and 13. Nothing it does
   may break or slow the host app: sending never throws, never blocks the
