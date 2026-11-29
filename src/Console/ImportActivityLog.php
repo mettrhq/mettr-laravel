@@ -30,6 +30,9 @@ final class ImportActivityLog extends Command
     /** Seconds to wait before each try of a batch. */
     public const array WAITS = [0, 5, 30];
 
+    /** Seconds mettr has to take a batch: a thousand rows are enriched as they arrive. */
+    public const int TIMEOUT = 60;
+
     protected $signature = 'mettr:import-activity-log
         {--table=activity_log : The activity log table}
         {--connection= : The database connection, if not the default}
@@ -140,7 +143,7 @@ final class ImportActivityLog extends Command
         foreach (self::WAITS as $wait) {
             Sleep::sleep($wait);
 
-            if ($client->send($batch, '/api/v1/import')) {
+            if ($client->send($batch, '/api/v1/import', self::TIMEOUT)) {
                 $this->components->twoColumnDetail('Sent up to row', (string) $lastId);
                 $this->resumeAfter = $lastId;
 

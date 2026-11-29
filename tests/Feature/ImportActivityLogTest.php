@@ -40,6 +40,20 @@ function logRow(?string $log, string $description, array $properties = [], ?int 
     ]);
 }
 
+it('gives mettr longer than a live batch to take a thousand rows', function (): void {
+    $timeouts = [];
+    Http::fake(function (HttpRequest $request, array $options) use (&$timeouts) {
+        $timeouts[] = $options['timeout'];
+
+        return Http::response(['accepted' => 1], 202);
+    });
+    logRow('auth', 'login');
+
+    $this->artisan('mettr:import-activity-log')->assertSuccessful();
+
+    expect($timeouts)->toBe([ImportActivityLog::TIMEOUT]);
+});
+
 it('stops before the time the site started sending live', function (): void {
     fakeMettr();
     logRow('auth', 'login', at: '2026-03-01 12:00:00');

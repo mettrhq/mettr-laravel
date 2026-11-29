@@ -102,11 +102,12 @@ final class Client
     }
 
     /**
-     * POST a batch to mettr with the secret key.
+     * POST a batch to mettr with the secret key, waiting the configured
+     * seconds unless told otherwise (an import's big batches take longer).
      *
      * @param  list<array<string, mixed>>  $events
      */
-    public function send(array $events, string $path = '/api/v1/events'): bool
+    public function send(array $events, string $path = '/api/v1/events', ?int $timeout = null): bool
     {
         /** @var string|null $secret */
         $secret = config('mettr.secret_key');
@@ -116,8 +117,9 @@ final class Client
         }
 
         try {
-            /** @var int $timeout */
-            $timeout = config('mettr.timeout');
+            /** @var int $configured */
+            $configured = config('mettr.timeout');
+            $timeout ??= $configured;
             /** @var string $endpoint */
             $endpoint = config('mettr.endpoint');
 
