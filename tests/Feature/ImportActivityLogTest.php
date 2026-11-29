@@ -28,7 +28,7 @@ beforeEach(function (): void {
 /**
  * @param  array<string, mixed>  $properties
  */
-function logRow(?string $log, string $description, array $properties = [], ?int $causer = null): void
+function logRow(?string $log, string $description, array $properties = [], ?int $causer = null, string $at = '2026-03-01 12:00:00'): void
 {
     DB::table('activity_log')->insert([
         'log_name' => $log,
@@ -36,9 +36,33 @@ function logRow(?string $log, string $description, array $properties = [], ?int 
         'causer_type' => $causer === null ? null : 'App\\Models\\User',
         'causer_id' => $causer,
         'properties' => json_encode($properties),
-        'created_at' => '2026-03-01 12:00:00',
+        'created_at' => $at,
     ]);
 }
+
+it('stops before the time the site started sending live', function (): void {
+    fakeMettr();
+    logRow('auth', 'login', at: '2026-03-01 12:00:00');
+    logRow('auth', 'logout', at: '2026-03-01 12:29:59');
+    logRow('auth', 'login', at: '2026-03-01 12:30:00');
+
+    $this->artisan('mettr:import-activity-log', ['--before' => '2026-03-01 12:30'])
+        ->expectsOutputToContain('Sent 2 events, up to row 2.')
+        ->assertSuccessful();
+
+    expect(array_column(sentEvents(), 'source_id'))->toBe(['activity_log:1', 'activity_log:2']);
+});
+
+it('refuses a --before that is not a time', function (): void {
+    fakeMettr();
+    logRow('auth', 'login');
+
+    $this->artisan('mettr:import-activity-log', ['--before' => 'when the site went live'])
+        ->expectsOutputToContain('--before is not a time')
+        ->assertFailed();
+
+    Http::assertNothingSent();
+});
 
 it('sends the history to the import endpoint, leaving out what it was told to', function (): void {
     fakeMettr();

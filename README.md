@@ -92,11 +92,17 @@ resume from. `navigation/page_view` and `navigation/view` become page views,
 default: snapshots, not visits), `--timezone` says what zone `created_at`
 was written in (the app's by default).
 
+If the site already sends live, pass `--before` the time it started
+(`--before="2026-11-29 20:48"`, in the log's zone), so those hours are not
+counted twice.
+
 ## Privacy
 
 mettr uses the visitor's address to find the place and to tell visitors
-apart, and keeps nothing of it. Messages of exceptions, request bodies and
-headers other than the browser's user agent are never sent.
+apart, and keeps nothing of it. Behind Cloudflare the address is the one in
+`CF-Connecting-IP`, taken only from requests that came from Cloudflare's
+own addresses. Messages of exceptions, request bodies and headers other
+than the browser's user agent are never sent.
 
 ## Tests
 

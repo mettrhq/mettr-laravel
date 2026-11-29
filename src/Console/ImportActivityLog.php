@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Mettr\Laravel\Console;
 
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Console\Command;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
 use Mettr\Laravel\ActivityLogMapper;
@@ -32,6 +34,7 @@ final class ImportActivityLog extends Command
         {--table=activity_log : The activity log table}
         {--connection= : The database connection, if not the default}
         {--after=0 : Start after this row id (to resume)}
+        {--before= : Only rows created before this time, in --timezone (when the site started sending live)}
         {--skip-log=response_times,edge_cache,indexing : Log names to leave out, comma separated}
         {--skip-causer= : User ids to leave out (staff), comma separated}
         {--timezone= : The zone created_at was written in (default: app.timezone)}
@@ -51,15 +54,25 @@ final class ImportActivityLog extends Command
             return self::FAILURE;
         }
 
-        $timezone = $this->stringOption('timezone') ?? config('app.timezone');
+        $configured = $this->stringOption('timezone') ?? config('app.timezone');
+        $timezone = is_string($configured) ? $configured : 'UTC';
+
+        try {
+            $before = $this->before($timezone);
+        } catch (InvalidFormatException) {
+            $this->components->error('--before is not a time: give it as 2026-11-29 20:48.');
+
+            return self::FAILURE;
+        }
+
         $this->resumeAfter = (int) $this->option('after');
         $sent = 0;
         $batch = [];
         $lastId = null;
 
-        foreach ($this->rows()->lazyById(self::BATCH) as $row) {
+        foreach ($this->rows($before)->lazyById(self::BATCH) as $row) {
             /** @var ActivityRow $row */
-            $event = $mapper->map($row, is_string($timezone) ? $timezone : 'UTC');
+            $event = $mapper->map($row, $timezone);
             $lastId = $row->id;
 
             if ($event !== null) {
@@ -92,7 +105,17 @@ final class ImportActivityLog extends Command
         return self::SUCCESS;
     }
 
-    private function rows(): Builder
+    /**
+     * --before as created_at holds it: a wall-clock time in the log's zone.
+     */
+    private function before(string $timezone): ?string
+    {
+        $before = $this->stringOption('before');
+
+        return $before === null ? null : Date::parse($before, $timezone)->format('Y-m-d H:i:s');
+    }
+
+    private function rows(?string $before): Builder
     {
         $skipLogs = $this->listOption('skip-log');
         $skipCausers = $this->listOption('skip-causer');
@@ -100,6 +123,7 @@ final class ImportActivityLog extends Command
         return DB::connection($this->stringOption('connection'))
             ->table($this->stringOption('table') ?? 'activity_log')
             ->where('id', '>', (int) $this->option('after'))
+            ->when($before !== null, static fn (Builder $query) => $query->where('created_at', '<', $before))
             ->when($skipLogs !== [], static fn (Builder $query) => $query->where(
                 static fn (Builder $query) => $query->whereNull('log_name')->orWhereNotIn('log_name', $skipLogs),
             ))
