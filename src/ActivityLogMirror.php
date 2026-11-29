@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mettr\Laravel;
 
+use DateTimeInterface;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -31,8 +32,49 @@ final readonly class ActivityLogMirror
             return;
         }
 
-        /** @var object{id: int|string, log_name: ?string, description: ?string, properties: ?string, causer_id: int|string|null, causer_type: ?string, subject_type?: ?string, subject_id?: int|string|null, created_at: string} $row */
-        $row = (object) $activity->getRawOriginal();
+        // The app's own write must never fail for mettr: a row that cannot
+        // be sent is reported and left.
+        rescue(fn () => $this->send($activity));
+    }
+
+    /**
+     * The row as it was written, every column the mapper reads present.
+     * Read from the attributes: when "created" fires, the model's original
+     * is not set yet, and a column the app left empty is not there at all.
+     */
+    public static function row(Model $activity): \stdClass
+    {
+        $attributes = [
+            'id' => $activity->getKey(),
+            'log_name' => null,
+            'description' => null,
+            'properties' => null,
+            'causer_id' => null,
+            'causer_type' => null,
+            'subject_type' => null,
+            'subject_id' => null,
+            'created_at' => null,
+            ...$activity->getAttributes(),
+        ];
+
+        $properties = $attributes['properties'];
+        $created = $attributes['created_at'];
+
+        return (object) [
+            ...$attributes,
+            'properties' => $properties === null || is_string($properties) ? $properties : (json_encode($properties) ?: null),
+            'created_at' => match (true) {
+                $created instanceof DateTimeInterface => $created->format('Y-m-d H:i:s.u'),
+                is_string($created) => $created,
+                default => now()->format('Y-m-d H:i:s.u'),
+            },
+        ];
+    }
+
+    private function send(Model $activity): void
+    {
+        /** @var object{id: int|string, log_name: ?string, description: ?string, properties: ?string, causer_id: int|string|null, causer_type: ?string, subject_type: ?string, subject_id: int|string|null, created_at: string} $row */
+        $row = self::row($activity);
         /** @var list<string> $skip */
         $skip = config('mettr.activity_log.skip', []);
 
