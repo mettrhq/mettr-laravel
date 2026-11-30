@@ -81,6 +81,22 @@ it('maps errors, sign-ins and the app\'s own logs by name', function (?string $l
     'no log name' => [null, 'created', 'event', 'default.created'],
 ]);
 
+it('keeps an exception\'s class only, as the SDK reports one', function (): void {
+    $properties = [
+        'class' => 'RuntimeException',
+        'message' => 'No query results for user alice@example.com',
+        'url' => 'https://example.com/checkout',
+        'bot' => false,
+    ];
+
+    $exception = (new ActivityLogMapper)->map(activityRow('error', 'exception', $properties));
+    $other = (new ActivityLogMapper)->map(activityRow('auth', 'exception', $properties));
+
+    expect($exception['props'] ?? null)->toBe(['class' => 'RuntimeException'])
+        ->and($exception['url'] ?? null)->toBe('https://example.com/checkout')
+        ->and($other['props'] ?? null)->toBe(['class' => 'RuntimeException', 'message' => 'No query results for user alice@example.com', 'bot' => false]);
+});
+
 it('caps the name at 100 characters', function (): void {
     $event = (new ActivityLogMapper)->map(activityRow('auth', str_repeat('x', 150)));
 

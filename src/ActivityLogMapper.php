@@ -19,7 +19,9 @@ use Carbon\CarbonImmutable;
  * The request context in `properties` (ip, user_agent, url, referrer) fills
  * the event's fields; place and network keys are dropped, since mettr
  * places the address itself; the rest become props, after the subject's
- * type and id when the row has one.
+ * type and id when the row has one. An exception keeps its class only, as
+ * the SDK's own exception reporting sends it: the message may hold what the
+ * app's users typed.
  *
  * @phpstan-type ActivityRow object{id: int|string, log_name: ?string, description: ?string, properties: ?string, causer_id: int|string|null, causer_type: ?string, subject_type?: ?string, subject_id?: int|string|null, created_at: string}
  */
@@ -79,7 +81,7 @@ final class ActivityLogMapper
             'ip' => $this->ip($properties),
             'user_agent' => $this->string($properties, 'user_agent', 1000),
             'user_id' => $row->causer_type !== null && $row->causer_id !== null ? (string) $row->causer_id : null,
-            'props' => $this->props($properties, $subject),
+            'props' => $this->props($type === 'error' && $name === 'exception' ? array_intersect_key($properties, ['class' => true]) : $properties, $subject),
         ], static fn (mixed $value): bool => $value !== null && $value !== []);
     }
 

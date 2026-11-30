@@ -94,7 +94,8 @@ php artisan mettr:import-activity-log --skip-causer=1,2
 Rows are sent in id order, a thousand at a time, each with its own id, so a
 second run adds nothing twice. If a run stops, it prints the `--after` to
 resume from. `navigation/page_view` and `navigation/view` become page views,
-`error/not_found` and `error/exception` errors, `auth/*` events of that name
+`error/not_found` and `error/exception` errors (an exception with its `class`
+only, never its message), `auth/*` events of that name
 (`register` as `signup`), and every other row an event named
 `<log_name>.<description>` with the subject's type and id in its props.
 `--skip-log` leaves out log names (`response_times,edge_cache,indexing` by
