@@ -77,6 +77,33 @@ SDK sends those itself, and so are the logs in `mettr.activity_log.skip`
 (`auth`, `response_times`, `edge_cache`, `indexing`); a row caused by
 staff is not sent.
 
+## Subscriptions
+
+For MRR when your billing is your own (anything but Stripe or Paddle,
+which mettr reads itself), send each subscription as it is now, whenever
+it changes (an observer on your subscription model is a good place), and
+every subscription once for the history:
+
+```php
+Mettr::subscription(
+    id: (string) $subscription->id,
+    status: 'active',           // active, past_due, trialing, paused, canceled
+    amount: 19.00,              // each cycle, before tax, in the main unit
+    currency: 'USD',
+    interval: 'month',          // day, week, month, year
+    userId: (string) $subscription->user_id,
+    plan: 'Pro',
+    startedAt: $subscription->created_at,
+    canceledAt: $subscription->ended_at,  // when it stopped paying
+    changedAt: null,            // when it became as sent; now if null
+);
+```
+
+The first one connects the site's revenue to your own billing. They go
+like events: after the response, or through `METTR_QUEUE`; several at once
+with `Mettr::subscriptions([...])`, as mettr's API takes them. Staff are
+not left out here: a subscription is billing, not a visit.
+
 ## Staff
 
 Define a gate and name it in `METTR_STAFF_GATE`: nothing is sent for

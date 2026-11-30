@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Mettr\Laravel\Client;
 use Mettr\Laravel\Facades\Mettr;
 use Mettr\Laravel\Jobs\SendEvents;
+use Mettr\Laravel\Jobs\SendSubscriptions;
 
 function client(): Client
 {
@@ -201,4 +202,91 @@ it('sends nothing without events or a secret key', function (): void {
 
     expect(client()->send([['type' => 'event', 'name' => 'x']]))->toBeFalse();
     Http::assertNothingSent();
+});
+
+it('sends a subscription of the app\'s own billing after the response, its moments in UTC', function (): void {
+    Http::fake(['mettr.test/*' => Http::response(['accepted' => 1])]);
+
+    Mettr::subscription(
+        'sub_1',
+        'canceled',
+        19.9,
+        'EUR',
+        interval: 'year',
+        intervalCount: 2,
+        userId: '42',
+        plan: 'Pro',
+        startedAt: new DateTimeImmutable('2026-09-01 12:00', new DateTimeZone('Europe/Kyiv')),
+        canceledAt: new DateTime('2026-11-20T00:00:00Z'),
+        changedAt: new DateTimeImmutable('2026-11-20T00:00:00Z'),
+    );
+    client()->subscription('sub_2', 'active', 9, 'USD');
+
+    Http::assertNothingSent();
+
+    app()->terminate();
+
+    Http::assertSentCount(1);
+    Http::assertSent(fn (HttpRequest $request): bool => $request->url() === 'https://mettr.test/api/v1/subscriptions'
+        && $request->hasHeader('Authorization', 'Bearer sk_secret')
+        && $request->data() === ['subscriptions' => [
+            [
+                'id' => 'sub_1',
+                'status' => 'canceled',
+                'amount' => 19.9,
+                'currency' => 'EUR',
+                'interval' => 'year',
+                'interval_count' => 2,
+                'user_id' => '42',
+                'plan' => 'Pro',
+                'started_at' => '2026-09-01T09:00:00Z',
+                'canceled_at' => '2026-11-20T00:00:00Z',
+                'changed_at' => '2026-11-20T00:00:00Z',
+            ],
+            ['id' => 'sub_2', 'status' => 'active', 'amount' => 9, 'currency' => 'USD', 'interval' => 'month', 'interval_count' => 1],
+        ]]);
+});
+
+it('sends many subscriptions in batches of 100, staff or not', function (): void {
+    Http::fake(['mettr.test/*' => Http::response(['accepted' => 1])]);
+    Gate::define('staff', fn (): bool => true);
+    config(['mettr.staff_gate' => 'staff']);
+    Auth::setUser($this->user(1));
+
+    client()->subscriptions(array_map(fn (int $i): array => ['id' => 's'.$i, 'status' => 'active', 'amount' => 1, 'currency' => 'USD', 'interval' => 'month'], range(1, 150)));
+    client()->flush();
+
+    Http::assertSentCount(2);
+    Http::assertSent(fn (HttpRequest $request): bool => count($request['subscriptions']) === 50);
+});
+
+it('hands subscriptions to a queue when one is set', function (): void {
+    Bus::fake();
+    config(['mettr.queue' => 'redis']);
+
+    client()->subscription('sub_1', 'active', 9, 'USD');
+    client()->flush();
+
+    Bus::assertDispatched(SendSubscriptions::class, fn (SendSubscriptions $job): bool => $job->connection === 'redis' && count($job->subscriptions) === 1);
+    Bus::assertNotDispatched(SendEvents::class);
+});
+
+it('keeps no subscriptions while off', function (): void {
+    Http::fake();
+    config(['mettr.enabled' => false]);
+
+    client()->subscription('sub_1', 'active', 9, 'USD');
+    config(['mettr.enabled' => true]);
+    client()->flush();
+
+    Http::assertNothingSent();
+});
+
+it('answers false for subscriptions when the site\'s revenue comes from Stripe or Paddle', function (): void {
+    Http::fake(['mettr.test/*' => Http::response(['message' => 'This site\'s revenue comes from Stripe.'], 409)]);
+    Log::spy();
+
+    expect(client()->sendSubscriptions([['id' => 'sub_1']]))->toBeFalse();
+
+    Log::shouldHaveReceived('warning')->once()->with('mettr refused a batch', ['status' => 409, 'message' => 'This site\'s revenue comes from Stripe.']);
 });

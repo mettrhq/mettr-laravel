@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Mettr\Laravel;
 
+use Carbon\CarbonImmutable;
+use DateTimeInterface;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
@@ -11,6 +13,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Mettr\Laravel\Jobs\SendEvents;
+use Mettr\Laravel\Jobs\SendSubscriptions;
 use Throwable;
 
 /**
@@ -29,6 +32,9 @@ final class Client
 
     /** @var list<array<string, mixed>> */
     private array $buffer = [];
+
+    /** @var list<array<string, mixed>> */
+    private array $subscriptions = [];
 
     private bool $flushScheduled = false;
 
@@ -61,6 +67,63 @@ final class Client
     public function crawl(int $status): void
     {
         $this->record(['type' => 'crawl', 'props' => ['status' => $status]]);
+    }
+
+    /**
+     * A subscription of the app's own billing, as it is now, for MRR when
+     * mettr does not read the billing itself (not Stripe or Paddle). Send
+     * it whenever it changes, and every subscription once for the history.
+     * It goes with the events, after the response or through the queue.
+     *
+     * - $status: active or past_due (both pay), trialing, paused, canceled.
+     * - $amount: what it bills each cycle before tax, in the currency's
+     *   main unit (19.00); every $intervalCount $interval (day, week,
+     *   month, year).
+     * - $changedAt: when it became as sent (now if null); $canceledAt:
+     *   when it stopped paying; $startedAt: when it first paid.
+     */
+    public function subscription(
+        string $id,
+        string $status,
+        int|float $amount,
+        string $currency,
+        string $interval = 'month',
+        int $intervalCount = 1,
+        ?string $userId = null,
+        ?string $plan = null,
+        ?DateTimeInterface $startedAt = null,
+        ?DateTimeInterface $canceledAt = null,
+        ?DateTimeInterface $changedAt = null,
+    ): void {
+        $this->subscriptions([array_filter([
+            'id' => $id,
+            'status' => $status,
+            'amount' => $amount,
+            'currency' => $currency,
+            'interval' => $interval,
+            'interval_count' => $intervalCount,
+            'user_id' => $userId,
+            'plan' => $plan,
+            'started_at' => $this->moment($startedAt),
+            'canceled_at' => $this->moment($canceledAt),
+            'changed_at' => $this->moment($changedAt),
+        ], static fn (mixed $value): bool => $value !== null)]);
+    }
+
+    /**
+     * Subscriptions as mettr takes them (POST /api/v1/subscriptions).
+     *
+     * @param  list<array<string, mixed>>  $subscriptions
+     */
+    public function subscriptions(array $subscriptions): void
+    {
+        if (! $this->enabled()) {
+            return;
+        }
+
+        $this->subscriptions = [...$this->subscriptions, ...$subscriptions];
+
+        $this->scheduleFlush();
     }
 
     /**
@@ -99,16 +162,34 @@ final class Client
     public function flush(): void
     {
         $events = $this->buffer;
+        $subscriptions = $this->subscriptions;
         $this->buffer = [];
+        $this->subscriptions = [];
+        /** @var string|null $queue */
+        $queue = config('mettr.queue');
 
         foreach (array_chunk($events, self::MAX_BATCH) as $batch) {
-            /** @var string|null $queue */
-            $queue = config('mettr.queue');
-
             $queue === null
                 ? $this->send($batch)
                 : dispatch(new SendEvents($batch))->onConnection($queue);
         }
+
+        foreach (array_chunk($subscriptions, self::MAX_BATCH) as $batch) {
+            $queue === null
+                ? $this->sendSubscriptions($batch)
+                : dispatch(new SendSubscriptions($batch))->onConnection($queue);
+        }
+    }
+
+    /**
+     * POST a batch of subscriptions to mettr. False too when the site's
+     * revenue comes from Stripe or Paddle (mettr reads those itself).
+     *
+     * @param  list<array<string, mixed>>  $subscriptions
+     */
+    public function sendSubscriptions(array $subscriptions): bool
+    {
+        return $this->send($subscriptions, '/api/v1/subscriptions', key: 'subscriptions');
     }
 
     /**
@@ -117,7 +198,7 @@ final class Client
      *
      * @param  list<array<string, mixed>>  $events
      */
-    public function send(array $events, string $path = '/api/v1/events', ?int $timeout = null): bool
+    public function send(array $events, string $path = '/api/v1/events', ?int $timeout = null, string $key = 'events'): bool
     {
         /** @var string|null $secret */
         $secret = config('mettr.secret_key');
@@ -136,7 +217,7 @@ final class Client
             $response = Http::withToken($secret)
                 ->acceptJson()
                 ->timeout($timeout)
-                ->post($endpoint.$path, ['events' => $events]);
+                ->post($endpoint.$path, [$key => $events]);
 
             if ($response->successful()) {
                 return true;
@@ -191,6 +272,14 @@ final class Client
         $id = $user->getAuthIdentifier();
 
         return is_scalar($id) ? (string) $id : null;
+    }
+
+    /**
+     * A moment in UTC, as mettr reads them.
+     */
+    private function moment(?DateTimeInterface $moment): ?string
+    {
+        return $moment instanceof DateTimeInterface ? CarbonImmutable::instance($moment)->utc()->format('Y-m-d\TH:i:s\Z') : null;
     }
 
     private function request(): ?Request

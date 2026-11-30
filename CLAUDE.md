@@ -17,7 +17,9 @@ them through its GitHub hook). Anything committed here is public.
   the proxy lets through only what a public key may send.
 - The ingest contract lives in the app (`app/Ingest/EventPayload.php`): keep
   the field names, limits (30 props, 500 characters, 100 per batch, 1,000
-  per import batch) and types in step with it.
+  per import batch) and types in step with it. Subscriptions of the app's
+  own billing (`Mettr::subscription()`, `POST /api/v1/subscriptions`)
+  follow `app/Revenue/SubscriptionPayload.php`, 100 per request.
 
 ## Working with the user
 
