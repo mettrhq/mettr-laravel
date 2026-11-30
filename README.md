@@ -43,8 +43,14 @@ php artisan vendor:publish --tag=mettr-config
 - **Failed queue jobs** (`job_failed`), with the job, queue and exception
   class.
 - **Response times** of 5% of requests (`METTR_RESPONSE_TIME_SAMPLE`).
+- **Crawler visits** (`crawl`): each request whose user agent matches
+  `crawler_pattern` (search engines, AI crawlers, SEO tools, link
+  previews, uptime checks), with its page and HTTP status. mettr names the
+  crawler, checks it against its owner's network where it can, keeps
+  crawls apart from your visitors and does not count them as events.
 
-Each can be turned off under `track` in the config.
+Each can be turned off under `track` in the config. The paths under
+`ignore` (the health check, `up`, by default) send nothing.
 
 ## Your own events
 

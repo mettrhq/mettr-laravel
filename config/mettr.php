@@ -32,7 +32,19 @@ return [
         'not_found' => true,
         'exceptions' => true,
         'failed_jobs' => true,
+        // A crawler's request (search engines, AI crawlers, SEO tools, link
+        // previews): its page and status, for the crawler panels. Crawlers
+        // seldom run the browser script, so only the server sees them.
+        // mettr keeps them apart and does not count them as events.
+        'crawlers' => true,
     ],
+
+    // The user agents sent as crawler visits; mettr names each crawler.
+    'crawler_pattern' => '/bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|embedly|iframely|whatsapp|perplexity|chatgpt|claude|anthropic|cohere|diffbot|bytespider|meta-external|uptime|pingdom|statuscake|site24x7|checkly|screaming frog/i',
+
+    // Requests that send nothing at all, as Request::is() reads them: the
+    // health check a container platform calls every few seconds.
+    'ignore' => ['up'],
 
     // The share of requests whose response time is sent (0 to 1).
     'response_time_sample' => (float) env('METTR_RESPONSE_TIME_SAMPLE', 0.05),

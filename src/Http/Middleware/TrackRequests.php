@@ -10,9 +10,10 @@ use Mettr\Laravel\Client;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * On every web request: a 404 becomes an error event (scanners probing dead
- * URLs show up there, never as visitors), and a sample of requests sends its
- * response time.
+ * On every web request: a crawler's becomes a crawl (its page and status),
+ * a 404 becomes an error event (scanners probing dead URLs show up there,
+ * never as visitors), and a sample of requests sends its response time.
+ * The health check and mettr's own proxy path send nothing.
  */
 final readonly class TrackRequests
 {
@@ -29,11 +30,17 @@ final readonly class TrackRequests
         /** @var string|null $proxy */
         $proxy = config('mettr.proxy_path');
 
-        if ($proxy !== null && $request->is($proxy.'/*')) {
+        /** @var list<string> $ignore */
+        $ignore = config('mettr.ignore', []);
+
+        if ($proxy !== null && $request->is($proxy.'/*') || $ignore !== [] && $request->is(...$ignore)) {
             return $response;
         }
 
-        if ($response->getStatusCode() === 404 && config('mettr.track.not_found') === true) {
+        if ($this->crawler($request)) {
+            // Its status says a 404 too: no error beside it.
+            $this->client->crawl($response->getStatusCode());
+        } elseif ($response->getStatusCode() === 404 && config('mettr.track.not_found') === true) {
             $this->client->error('404');
         }
 
@@ -49,5 +56,14 @@ final readonly class TrackRequests
         }
 
         return $response;
+    }
+
+    private function crawler(Request $request): bool
+    {
+        /** @var string $pattern */
+        $pattern = config('mettr.crawler_pattern');
+        $agent = $request->userAgent();
+
+        return config('mettr.track.crawlers') === true && $agent !== null && preg_match($pattern, $agent) === 1;
     }
 }

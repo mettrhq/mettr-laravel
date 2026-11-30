@@ -55,6 +55,15 @@ final class Client
     }
 
     /**
+     * A crawler's request: the page and the status it got. mettr names the
+     * crawler from the user agent and checks it against its network.
+     */
+    public function crawl(int $status): void
+    {
+        $this->record(['type' => 'crawl', 'props' => ['status' => $status]]);
+    }
+
+    /**
      * Add an event with what the current request knows of the visitor.
      *
      * @param  array<string, mixed>  $event
@@ -75,7 +84,8 @@ final class Client
             'url' => array_key_exists('url', $event) ? $event['url'] : $request?->fullUrl(),
             'ip' => $event['ip'] ?? ($request instanceof Request ? VisitorIp::of($request) : null),
             'user_agent' => $event['user_agent'] ?? $request?->userAgent(),
-            'user_id' => $userId,
+            // A crawl is nobody's (mettr refuses one with a user).
+            'user_id' => ($event['type'] ?? null) === 'crawl' ? null : $userId,
             'props' => ($event['props'] ?? []) === [] ? null : $event['props'],
         ], static fn (mixed $value): bool => $value !== null);
 
