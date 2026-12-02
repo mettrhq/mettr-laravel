@@ -13,7 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
  * On every web request: a crawler's becomes a crawl (its page and status),
  * a 404 becomes an error event (scanners probing dead URLs show up there,
  * never as visitors), and a sample of requests sends its response time.
- * The health check and mettr's own proxy path send nothing.
+ * mettr's own proxy path sends none of these (the browser's events it
+ * passes on still go); a request mettr.ignore names sends nothing at all
+ * (Client::record).
  */
 final readonly class TrackRequests
 {
@@ -30,10 +32,7 @@ final readonly class TrackRequests
         /** @var string|null $proxy */
         $proxy = config('mettr.proxy_path');
 
-        /** @var list<string> $ignore */
-        $ignore = config('mettr.ignore', []);
-
-        if ($proxy !== null && $request->is($proxy.'/*') || $ignore !== [] && $request->is(...$ignore)) {
+        if ($proxy !== null && $request->is($proxy.'/*') || Client::ignores($request)) {
             return $response;
         }
 

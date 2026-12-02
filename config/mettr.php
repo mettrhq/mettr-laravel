@@ -43,7 +43,9 @@ return [
     'crawler_pattern' => '/bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|embedly|iframely|whatsapp|perplexity|chatgpt|claude|anthropic|cohere|diffbot|bytespider|meta-external|uptime|pingdom|statuscake|site24x7|checkly|screaming frog/i',
 
     // Requests that send nothing at all, as Request::is() reads them: the
-    // health check a container platform calls every few seconds.
+    // health check a container platform calls every few seconds. No event
+    // is sent during them, neither the SDK's (404, timing, sign-in,
+    // exception) nor yours; subscriptions still are.
     'ignore' => ['up'],
 
     // The share of requests whose response time is sent (0 to 1).

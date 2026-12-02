@@ -95,6 +95,40 @@ it('records nothing for staff by the configured gate', function (): void {
         ->and(client()->isStaff())->toBeFalse();
 });
 
+it('records nothing during a request mettr.ignore names, not even the app\'s own event', function (): void {
+    config(['mettr.ignore' => ['up', 'live/*']]);
+    app()->instance('request', Request::create('https://shop.test/live/abc/panel'));
+
+    Mettr::event('login');
+    Mettr::error('exception', ['class' => RuntimeException::class]);
+
+    expect(Mettr::pending())->toBe([]);
+
+    // Other requests, and work with no request at all, still record.
+    visitRequest();
+    Mettr::event('login');
+
+    expect(Mettr::pending())->toHaveCount(1);
+});
+
+it('still sends subscriptions during an ignored request', function (): void {
+    Http::fake(['mettr.test/*' => Http::response(['accepted' => 1])]);
+    config(['mettr.ignore' => ['paddle/webhook']]);
+    app()->instance('request', Request::create('https://shop.test/paddle/webhook', 'POST'));
+
+    Mettr::subscription('sub_1', 'active', 19, 'USD');
+    app()->terminate();
+
+    Http::assertSentCount(1);
+    Http::assertSent(fn (HttpRequest $request): bool => $request->url() === 'https://mettr.test/api/v1/subscriptions');
+});
+
+it('ignores nothing with an empty list', function (): void {
+    config(['mettr.ignore' => []]);
+
+    expect(Client::ignores(Request::create('https://shop.test/up')))->toBeFalse();
+});
+
 it('treats a guest as not staff', function (): void {
     config(['mettr.staff_gate' => 'staff']);
 

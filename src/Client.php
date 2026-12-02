@@ -128,16 +128,23 @@ final class Client
 
     /**
      * Add an event with what the current request knows of the visitor.
+     * Nothing is added during a request mettr.ignore names: not its 404 or
+     * timing, nor a sign-in, an exception or the app's own event it causes.
      *
      * @param  array<string, mixed>  $event
      */
     public function record(array $event, ?string $userId = null): void
     {
-        if (! $this->enabled() || $this->isStaff()) {
+        if (! $this->enabled()) {
             return;
         }
 
         $request = $this->request();
+
+        if ($request instanceof Request && self::ignores($request) || $this->isStaff()) {
+            return;
+        }
+
         $userId ??= $this->userId();
 
         $this->buffer[] = array_filter([
@@ -244,6 +251,19 @@ final class Client
         $secret = config('mettr.secret_key');
 
         return config('mettr.enabled') === true && is_string($secret) && $secret !== '';
+    }
+
+    /**
+     * Whether a request is one mettr.ignore names (as Request::is() reads
+     * them): nothing it causes is sent. Subscriptions still are: they are
+     * the billing's state, not traffic.
+     */
+    public static function ignores(Request $request): bool
+    {
+        /** @var list<string> $ignore */
+        $ignore = config('mettr.ignore', []);
+
+        return $ignore !== [] && $request->is(...$ignore);
     }
 
     /**

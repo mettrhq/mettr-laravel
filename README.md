@@ -50,7 +50,11 @@ php artisan vendor:publish --tag=mettr-config
   crawls apart from your visitors and does not count them as events.
 
 Each can be turned off under `track` in the config. The paths under
-`ignore` (the health check, `up`, by default) send nothing.
+`ignore` (the health check, `up`, by default) send nothing: no event at
+all leaves during such a request, neither the SDK's own (404s, response
+times, sign-ins, exceptions) nor yours from `Mettr::event()`. Add a wall
+screen's polling or an internal dashboard there. A webhook handler whose
+events you want belongs outside it. Subscriptions are still sent.
 
 ## Your own events
 
