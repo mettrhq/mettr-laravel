@@ -108,6 +108,32 @@ like events: after the response, or through `METTR_QUEUE`; several at once
 with `Mettr::subscriptions([...])`, as mettr's API takes them. Staff are
 not left out here: a subscription is billing, not a visit.
 
+## Your MCP server
+
+If your app runs an MCP server (with `laravel/mcp` or any other package),
+put the `mettr.mcp` middleware first on its route, before the auth
+middleware, so the 401 that sends a client to sign in is counted too:
+
+```php
+Mcp::web('/mcp', AppServer::class)->middleware(['mettr.mcp', 'auth:api']);
+```
+
+Each call an AI assistant makes is sent as an event: `mcp.connect` (the
+handshake), `mcp.tool`, `mcp.resource` and `mcp.prompt`, with the tool's,
+resource's or prompt's name, the client (Claude, ChatGPT, Cursor…), its
+version, the protocol, how the call ended (`ok`, `tool_error`, `error`,
+`sign_in`, `forbidden`, `throttled`, `failed`), the HTTP status of a
+failure, the JSON-RPC error code and the time it took. Lists and pings are
+not sent. The MCP panels read them with mettr's Pro plan.
+
+The arguments and what came back are never sent. A failed call's message
+is sent only with `METTR_MCP_ERRORS=true` (its first 200 characters), as it
+may quote what the user's assistant sent. The client's address and user
+agent are not sent either: they are the assistant's servers', not the
+person's, so mettr counts the person by their user id (or, for clients
+before MCP 2026-07-28, a hash of their session). Requests on the route are
+never sent as crawler visits, 404s or response times.
+
 ## Staff
 
 Define a gate and name it in `METTR_STAFF_GATE`: nothing is sent for

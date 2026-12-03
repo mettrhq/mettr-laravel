@@ -14,8 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
  * a 404 becomes an error event (scanners probing dead URLs show up there,
  * never as visitors), and a sample of requests sends its response time.
  * mettr's own proxy path sends none of these (the browser's events it
- * passes on still go); a request mettr.ignore names sends nothing at all
- * (Client::record).
+ * passes on still go), nor a call to the app's MCP server (TrackMcp sends
+ * it); a request mettr.ignore names sends nothing at all (Client::record).
  */
 final readonly class TrackRequests
 {
@@ -32,7 +32,10 @@ final readonly class TrackRequests
         /** @var string|null $proxy */
         $proxy = config('mettr.proxy_path');
 
-        if ($proxy !== null && $request->is($proxy.'/*') || Client::ignores($request)) {
+        // A call to the app's MCP server (TrackMcp) is sent as one: the
+        // assistant's user agent often names it (Claude-User), so it would
+        // pass for a crawler too.
+        if ($proxy !== null && $request->is($proxy.'/*') || Client::ignores($request) || $request->attributes->get('mettr.mcp') === true) {
             return $response;
         }
 

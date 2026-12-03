@@ -61,6 +61,18 @@ final class Client
     }
 
     /**
+     * A call to the app's own MCP server (Http\Middleware\TrackMcp): with
+     * the signed-in user, never the request's address, user agent or page,
+     * which are the AI assistant's, not the person's.
+     *
+     * @param  array<string, scalar|null>  $props
+     */
+    public function mcp(string $name, array $props): void
+    {
+        $this->record(['type' => 'event', 'name' => $name, 'url' => null, 'ip' => null, 'user_agent' => null, 'props' => $props]);
+    }
+
+    /**
      * A crawler's request: the page and the status it got. mettr names the
      * crawler from the user agent and checks it against its network.
      */
@@ -149,11 +161,12 @@ final class Client
 
         $this->buffer[] = array_filter([
             ...$event,
-            // An event that says its own address keeps it, even none (a
-            // heartbeat's goodbye); otherwise the request's.
+            // An event that says its own address, visitor address or user
+            // agent keeps it, even none (a heartbeat's goodbye, an MCP
+            // call); otherwise the request's.
             'url' => array_key_exists('url', $event) ? $event['url'] : $request?->fullUrl(),
-            'ip' => $event['ip'] ?? ($request instanceof Request ? VisitorIp::of($request) : null),
-            'user_agent' => $event['user_agent'] ?? $request?->userAgent(),
+            'ip' => array_key_exists('ip', $event) ? $event['ip'] : ($request instanceof Request ? VisitorIp::of($request) : null),
+            'user_agent' => array_key_exists('user_agent', $event) ? $event['user_agent'] : $request?->userAgent(),
             // A crawl is nobody's (mettr refuses one with a user).
             'user_id' => ($event['type'] ?? null) === 'crawl' ? null : $userId,
             'props' => ($event['props'] ?? []) === [] ? null : $event['props'],

@@ -23,6 +23,7 @@ use Mettr\Laravel\Console\ImportActivityLog;
 use Mettr\Laravel\Exceptions\DeliveryFailed;
 use Mettr\Laravel\Http\Controllers\EventsController;
 use Mettr\Laravel\Http\Controllers\ScriptController;
+use Mettr\Laravel\Http\Middleware\TrackMcp;
 use Mettr\Laravel\Http\Middleware\TrackRequests;
 use Mettr\Laravel\Jobs\SendEvents;
 use Throwable;
@@ -41,6 +42,8 @@ final class MettrServiceProvider extends ServiceProvider
         $this->commands([ImportActivityLog::class]);
 
         $this->registerRoutes();
+        // For the route of the app's own MCP server.
+        Route::aliasMiddleware('mettr.mcp', TrackMcp::class);
         Blade::directive('mettr', static fn (): string => '<?php echo \\'.self::class.'::scriptTag(); ?>');
         $this->registerListeners();
         $this->registerExceptionReporting();

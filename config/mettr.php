@@ -66,4 +66,13 @@ return [
         'skip' => ['auth', 'response_times', 'edge_cache', 'indexing'],
     ],
 
+    // Calls to your own MCP server, through the mettr.mcp middleware on its
+    // route: the tool, resource or prompt, the client, the outcome and the
+    // time. "errors" keeps a failed call's message (its first 200
+    // characters); off by default, as a message may quote what the user's
+    // assistant sent.
+    'mcp' => [
+        'errors' => (bool) env('METTR_MCP_ERRORS', false),
+    ],
+
 ];
