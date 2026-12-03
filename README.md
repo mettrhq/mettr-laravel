@@ -31,8 +31,8 @@ php artisan vendor:publish --tag=mettr-config
 
 ## What it sends on its own
 
-- **Page views, navigation, outbound clicks and presence**, from the browser
-  script. The script and its events go through `/_live` on your own domain
+- **Page views, navigation, outbound clicks, scroll depth and time on page,
+  Web Vitals and presence**, from the browser script. The script and its events go through `/_live` on your own domain
   (`METTR_PROXY_PATH`), so ad blockers mostly leave them alone and each
   event carries your visitor's address and signed-in user. Set the path to
   null to talk to mettr directly instead.

@@ -15,8 +15,9 @@ use Mettr\Laravel\Client;
  * knows: the visitor's address and browser as they reached you, and the
  * signed-in user (so staff rules apply). Because they leave with the secret
  * key, only what a browser may say passes: the types pageview, event,
- * engagement (how far a page was read and how long, as it is left) and
- * presence, and the fields type, name, url, referrer, props and automated.
+ * engagement (how far a page was read and how long, as it is left), vital
+ * (the page's Web Vitals, as it is first hidden or left) and presence, and
+ * the fields type, name, url, referrer, props and automated.
  * A page cannot set a time, a user, an address or revenue through here.
  */
 final class EventsController
@@ -27,7 +28,7 @@ final class EventsController
 
     private const array FIELDS = ['type', 'name', 'url', 'referrer', 'props', 'automated'];
 
-    private const array TYPES = ['pageview', 'event', 'engagement', 'presence'];
+    private const array TYPES = ['pageview', 'event', 'engagement', 'vital', 'presence'];
 
     public function __invoke(Request $request, Client $client): JsonResponse
     {

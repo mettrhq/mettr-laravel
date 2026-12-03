@@ -42,13 +42,15 @@ it('lets only what a browser may say through', function (): void {
             ['type' => 'error', 'name' => '404'],
             'not an event',
             ['type' => 'engagement', 'url' => 'https://shop.test/pricing', 'props' => ['scroll' => 80, 'ms' => 42000]],
+            ['type' => 'vital', 'url' => 'https://shop.test/pricing', 'props' => ['lcp' => 2140, 'cls' => 0.05]],
             ['type' => 'presence', 'name' => 'leave'],
         ],
-    ]))->assertStatus(202)->assertExactJson(['accepted' => 3]);
+    ]))->assertStatus(202)->assertExactJson(['accepted' => 4]);
 
     Http::assertSent(fn (HttpRequest $request): bool => $request['events'] === [
         ['type' => 'event', 'name' => 'cta', 'props' => ['place' => 'hero'], 'automated' => true, 'ip' => '203.0.113.9', 'user_agent' => 'Mozilla/5.0'],
         ['type' => 'engagement', 'url' => 'https://shop.test/pricing', 'props' => ['scroll' => 80, 'ms' => 42000], 'ip' => '203.0.113.9', 'user_agent' => 'Mozilla/5.0'],
+        ['type' => 'vital', 'url' => 'https://shop.test/pricing', 'props' => ['lcp' => 2140, 'cls' => 0.05], 'ip' => '203.0.113.9', 'user_agent' => 'Mozilla/5.0'],
         ['type' => 'presence', 'name' => 'leave', 'ip' => '203.0.113.9', 'user_agent' => 'Mozilla/5.0'],
     ]);
 });
