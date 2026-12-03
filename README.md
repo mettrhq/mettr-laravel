@@ -9,7 +9,7 @@ they happen. PHP 8.3+, Laravel 12 or 13.
 composer require mettr/laravel
 ```
 
-Add the site's keys (mettr, site settings, "API keys") to `.env`:
+Add the site's keys (mettr, site settings, "Tracking") to `.env`:
 
 ```dotenv
 METTR_SECRET_KEY=sk_...
