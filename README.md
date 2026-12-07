@@ -39,7 +39,9 @@ php artisan vendor:publish --tag=mettr-config
 - **Sign-ins and sign-ups** (`login`, `signup`), from Laravel's `Login` and
   `Registered` events.
 - **404s and exceptions**, as errors. An exception is sent by its class only,
-  never its message.
+  never its message. Each goes with the page the visitor came from (the
+  `Referer` header), so mettr tells a broken link on your own site from a
+  scanner's guess.
 - **Failed queue jobs** (`job_failed`), with the job, queue and exception
   class.
 - **Response times** of 5% of requests (`METTR_RESPONSE_TIME_SAMPLE`).
@@ -175,7 +177,8 @@ mettr uses the visitor's address to find the place and to tell visitors
 apart, and keeps nothing of it. Behind Cloudflare the address is the one in
 `CF-Connecting-IP`, taken only from requests that came from Cloudflare's
 own addresses. Messages of exceptions, request bodies and headers other
-than the browser's user agent are never sent.
+than the browser's user agent (and an error's referrer, which mettr strips
+of tokens and signatures before keeping it) are never sent.
 
 ## Tests
 

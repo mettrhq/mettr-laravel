@@ -30,6 +30,9 @@ final class Client
 {
     public const int MAX_BATCH = 100;
 
+    /** The longest referrer mettr takes (EventPayload): a longer one is left out. */
+    public const int MAX_REFERRER = 8000;
+
     /** @var list<array<string, mixed>> */
     private array $buffer = [];
 
@@ -167,6 +170,7 @@ final class Client
             'url' => array_key_exists('url', $event) ? $event['url'] : $request?->fullUrl(),
             'ip' => array_key_exists('ip', $event) ? $event['ip'] : ($request instanceof Request ? VisitorIp::of($request) : null),
             'user_agent' => array_key_exists('user_agent', $event) ? $event['user_agent'] : $request?->userAgent(),
+            'referrer' => array_key_exists('referrer', $event) ? $event['referrer'] : $this->referrer($event, $request),
             // A crawl is nobody's (mettr refuses one with a user).
             'user_id' => ($event['type'] ?? null) === 'crawl' ? null : $userId,
             'props' => ($event['props'] ?? []) === [] ? null : $event['props'],
@@ -313,6 +317,25 @@ final class Client
     private function moment(?DateTimeInterface $moment): ?string
     {
         return $moment instanceof DateTimeInterface ? CarbonImmutable::instance($moment)->utc()->format('Y-m-d\TH:i:s\Z') : null;
+    }
+
+    /**
+     * The page an error's visitor came from (the Referer header), so mettr
+     * tells a broken link on the site from a scanner's guess, which comes
+     * with none. Only errors carry it; mettr strips its secrets before it
+     * keeps it.
+     *
+     * @param  array<string, mixed>  $event
+     */
+    private function referrer(array $event, ?Request $request): ?string
+    {
+        if (($event['type'] ?? null) !== 'error' || ! $request instanceof Request) {
+            return null;
+        }
+
+        $referrer = $request->headers->get('referer');
+
+        return $referrer === null || $referrer === '' || mb_strlen($referrer) > self::MAX_REFERRER ? null : $referrer;
     }
 
     private function request(): ?Request

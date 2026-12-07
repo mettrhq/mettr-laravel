@@ -58,6 +58,32 @@ it('keeps an event\'s own address, even none, and drops empty props', function (
     ]);
 });
 
+it('sends an error with the page the visitor came from, and nothing else with one', function (): void {
+    app()->instance('request', Request::create('https://shop.test/gone', server: [
+        'REMOTE_ADDR' => '203.0.113.9',
+        'HTTP_REFERER' => 'https://shop.test/docs',
+    ]));
+
+    client()->error('404');
+    client()->error('exception', ['class' => 'RuntimeException']);
+    client()->event('signup');
+    client()->record(['type' => 'error', 'name' => '404', 'referrer' => null]);
+
+    expect(array_map(static fn (array $event): ?string => $event['referrer'] ?? null, client()->pending()))
+        ->toBe(['https://shop.test/docs', 'https://shop.test/docs', null, null]);
+});
+
+it('sends no referrer that is empty or longer than mettr takes', function (string $referer): void {
+    app()->instance('request', Request::create('https://shop.test/gone', server: ['HTTP_REFERER' => $referer]));
+
+    client()->error('404');
+
+    expect(client()->pending()[0])->not->toHaveKey('referrer');
+})->with([
+    'empty' => [''],
+    'too long' => ['https://shop.test/?q='.str_repeat('a', Client::MAX_REFERRER)],
+]);
+
 it('takes a user id given for the event over the signed-in one', function (): void {
     Auth::setUser($this->user(7));
 
