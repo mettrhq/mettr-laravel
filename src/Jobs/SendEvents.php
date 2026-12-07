@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mettr\Laravel\Jobs;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Mettr\Laravel\Client;
@@ -12,9 +13,11 @@ use Mettr\Laravel\Exceptions\DeliveryFailed;
 
 /**
  * A batch of events sent from the queue (config mettr.queue), retried
- * when mettr cannot be reached.
+ * when mettr cannot be reached. Encrypted with the app's key while it
+ * waits: the events carry each visitor's address (for mettr to place
+ * them), which must not sit in Redis or a jobs table as plain text.
  */
-final class SendEvents implements ShouldQueue
+final class SendEvents implements ShouldBeEncrypted, ShouldQueue
 {
     use Dispatchable;
     use Queueable;

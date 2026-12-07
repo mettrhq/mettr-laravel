@@ -72,7 +72,8 @@ a string (up to 500 characters), number, boolean or null.
 Events are sent in one batch after the response has gone, so visitors never
 wait on mettr. In queue workers and console commands they go when the job
 or command ends. To send through a queue instead, set `METTR_QUEUE` to a
-queue connection.
+queue connection; the jobs wait there encrypted with your app's key, since
+they carry visitors' addresses.
 
 An app that already logs its clicks, downloads and likes with
 `spatie/laravel-activitylog` can send them as they are written instead:
