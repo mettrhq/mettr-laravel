@@ -69,6 +69,14 @@ Mettr::event('upgrade', ['plan' => 'pro']);
 Props are flat: up to 30, named with letters, digits, `_`, `.` or `-`, each
 a string (up to 500 characters), number, boolean or null.
 
+In the browser, `window.mettr('event', …)` sends an event and
+`window.mettr('set', …)` adds props to every page view and event after it
+(a test's variant, say): see
+[the browser script](https://mettr.app/docs/browser-script#props-on-every-event).
+Set a visitor's own values there, in the browser: written into the HTML by
+`@mettr` or your views, they would be shared by everyone once a page is
+cached at the edge. The proxy route passes them on as they come.
+
 Events are sent in one batch after the response has gone, so visitors never
 wait on mettr. In queue workers and console commands they go when the job
 or command ends. To send through a queue instead, set `METTR_QUEUE` to a
