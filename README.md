@@ -35,7 +35,9 @@ php artisan vendor:publish --tag=mettr-config
   Web Vitals and presence**, from the browser script. The script and its events go through `/_live` on your own domain
   (`METTR_PROXY_PATH`), so ad blockers mostly leave them alone and each
   event carries your visitor's address and signed-in user. Set the path to
-  null to talk to mettr directly instead.
+  null to talk to mettr directly instead: `@mettr` then names the user
+  signed in on the tag with their id's signature (`Mettr::userSignature()`,
+  made with your secret key), which mettr checks before it takes the id.
 - **Sign-ins and sign-ups** (`login`, `signup`), from Laravel's `Login` and
   `Registered` events.
 - **404s and exceptions**, as errors. An exception is sent by its class only,

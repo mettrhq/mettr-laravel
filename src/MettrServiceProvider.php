@@ -84,7 +84,10 @@ final class MettrServiceProvider extends ServiceProvider
 
     /**
      * What @mettr writes in the <head>: the script tag with the site's
-     * public key, or nothing while mettr is off.
+     * public key, or nothing while mettr is off. Without the proxy the
+     * script talks to mettr itself, so the tag names the user signed in
+     * with their id's signature (Client::userSignature), which mettr
+     * checks; through the proxy the server adds the user to each event.
      */
     public static function scriptTag(): string
     {
@@ -100,7 +103,7 @@ final class MettrServiceProvider extends ServiceProvider
         $endpoint = config('mettr.endpoint');
 
         $attributes = $path === null || $path === ''
-            ? ['data-key' => $publicKey, 'src' => $endpoint.'/script.js']
+            ? ['data-key' => $publicKey, ...self::signedIn(), 'src' => $endpoint.'/script.js']
             : ['data-key' => $publicKey, 'data-api' => '/'.$path.'/events', 'src' => '/'.$path.'/script.js'];
 
         $html = '<script defer';
@@ -110,6 +113,21 @@ final class MettrServiceProvider extends ServiceProvider
         }
 
         return $html.'></script>';
+    }
+
+    /**
+     * The user signed in and their signature, for the tag; nothing for a
+     * visitor or without a secret key.
+     *
+     * @return array<string, string>
+     */
+    private static function signedIn(): array
+    {
+        $client = resolve(Client::class);
+        $userId = $client->userId();
+        $signature = $userId === null ? null : $client->userSignature($userId);
+
+        return $userId === null || $signature === null ? [] : ['data-user' => $userId, 'data-user-sig' => $signature];
     }
 
     private function registerListeners(): void

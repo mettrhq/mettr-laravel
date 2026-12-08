@@ -295,6 +295,20 @@ final class Client
         return $gate !== null && $gate !== '' && $this->userId() !== null && Gate::allows($gate);
     }
 
+    /**
+     * The signature of a signed-in user's id, for the browser script
+     * (data-user-sig, or identify() after a sign-in without a reload):
+     * HMAC-SHA256 of the id, keyed with the SHA-256 of the secret key.
+     * mettr takes a user id from a browser only with it. Null without a
+     * secret key.
+     */
+    public function userSignature(string $userId): ?string
+    {
+        $secret = config('mettr.secret_key');
+
+        return is_string($secret) && $secret !== '' ? hash_hmac('sha256', $userId, hash('sha256', $secret)) : null;
+    }
+
     public function userId(): ?string
     {
         try {

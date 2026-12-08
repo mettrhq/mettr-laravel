@@ -51,6 +51,24 @@ describe('@mettr', function (): void {
             ->toBe('<script defer data-key="pk_&quot;x" src="https://mettr.test/script.js"></script>');
     });
 
+    it('names the user signed in on the tag without a proxy, signed with the secret key', function (): void {
+        config(['mettr.proxy_path' => null, 'mettr.secret_key' => 'sk_test']);
+        $this->actingAs($this->user(4821));
+
+        // The app's App\Ingest\Identity::signWithSecret('sk_test', '4821').
+        expect(MettrServiceProvider::scriptTag())
+            ->toBe('<script defer data-key="pk_public" data-user="4821" data-user-sig="f55ba96658adf7260a0e16c6ab437b3e6a3521d1ba32ede1ea39bf32fceb2d33" src="https://mettr.test/script.js"></script>');
+    });
+
+    it('names nobody through the proxy, or without a secret key', function (): void {
+        $this->actingAs($this->user(4821));
+
+        expect(MettrServiceProvider::scriptTag())->not->toContain('data-user');
+
+        config(['mettr.proxy_path' => null, 'mettr.secret_key' => null]);
+        expect(MettrServiceProvider::scriptTag())->not->toContain('data-user');
+    });
+
     it('writes nothing while off or without a public key', function (string $key, mixed $value): void {
         config(['mettr.'.$key => $value]);
 
