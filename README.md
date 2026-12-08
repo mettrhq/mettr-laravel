@@ -46,10 +46,13 @@ php artisan vendor:publish --tag=mettr-config
   class.
 - **Response times** of 5% of requests (`METTR_RESPONSE_TIME_SAMPLE`).
 - **Crawler visits** (`crawl`): each request whose user agent matches
-  `crawler_pattern` (search engines, AI crawlers, SEO tools, link
-  previews, uptime checks), with its page and HTTP status. mettr names the
-  crawler, checks it against its owner's network where it can, keeps
-  crawls apart from your visitors and does not count them as events.
+  `crawler_pattern` (search engines, AI crawlers and assistants, SEO
+  tools, link previews, feed readers, uptime checks and scanners), with
+  its page and HTTP status. The pattern is a quick filter held to the
+  list of bots mettr's door knows; mettr names the crawler ("Other bot"
+  when it knows none by that name), checks it against its owner's network
+  where it can, keeps crawls apart from your visitors and does not count
+  them as events.
 
 Each can be turned off under `track` in the config. The paths under
 `ignore` (the health check, `up`, by default) send nothing: no event at

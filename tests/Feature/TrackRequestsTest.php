@@ -67,6 +67,17 @@ it('sends a crawl as nobody\'s, even when someone is signed in', function (): vo
         ->and(sentEvents()[0])->not->toHaveKey('user_id');
 });
 
+it('takes a feed reader or a monitor for a crawler, never a person on a Cubot phone', function (string $agent, bool $crawler): void {
+    $this->get('/pricing', ['User-Agent' => $agent]);
+
+    expect(array_column(sentEvents(), 'type'))->toBe($crawler ? ['crawl'] : []);
+})->with([
+    'a feed reader' => ['Feedly/1.0 (+http://www.feedly.com/fetcher.html; 3 subscribers)', true],
+    'a monitor' => ['Datadog Agent/7.50', true],
+    'an assistant fetching for a person' => ['Mozilla/5.0 (compatible; Amzn-User/0.1)', true],
+    'a Cubot phone' => ['Mozilla/5.0 (Linux; Android 13; CUBOT KINGKONG 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36', false],
+]);
+
 it('sends no crawls when told not to, and treats a person as before', function (): void {
     config(['mettr.track.crawlers' => false]);
 
