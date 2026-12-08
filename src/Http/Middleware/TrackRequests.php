@@ -50,11 +50,13 @@ final readonly class TrackRequests
         $sample = config('mettr.response_time_sample');
 
         if ($sample > 0 && mt_rand() / mt_getrandmax() < $sample) {
+            // The request's own address, not the page that made it: the
+            // time is the endpoint's.
             $this->client->event('response_time', [
                 'ms' => (int) round((microtime(true) - $started) * 1000),
                 'route' => $request->route()?->getName() ?? $request->route()?->uri() ?? '(none)',
                 'status' => $response->getStatusCode(),
-            ]);
+            ], url: $request->fullUrl());
         }
 
         return $response;

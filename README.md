@@ -72,6 +72,20 @@ Mettr::event('upgrade', ['plan' => 'pro']);
 Props are flat: up to 30, named with letters, digits, `_`, `.` or `-`, each
 a string (up to 500 characters), number, boolean or null.
 
+An event's page is the request's, except for a request that is not a GET
+whose Referer is a page of this site: a Livewire action (`/livewire/update`),
+a form or a page's own fetch is put on the page that made it. Give the page
+yourself when you know better, and a user id when nobody is signed in yet
+(a sign-up):
+
+```php
+Mettr::event('like', ['wallpaper' => 42], url: $wallpaperUrl);
+Mettr::event('signup', userId: (string) $user->id);
+```
+
+mettr takes tokens, signatures and email addresses out of every address
+before it keeps one (a password reset link, an email verification link).
+
 In the browser, `window.mettr('event', …)` sends an event and
 `window.mettr('set', …)` adds props to every page view and event after it
 (a test's variant, say): see

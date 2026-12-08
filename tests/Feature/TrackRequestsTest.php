@@ -42,6 +42,15 @@ it('sends the response time of a sample of requests', function (string $url, str
     'no route' => ['/wp-login.php', '(none)', 404],
 ]);
 
+it('times a page\'s own request at its own address, not the page\'s', function (): void {
+    config(['mettr.response_time_sample' => 1.0]);
+    Route::post('/like', fn (): string => 'ok');
+
+    $this->post('/like', [], ['Referer' => 'http://localhost/pricing']);
+
+    expect(collect(sentEvents())->firstWhere('name', 'response_time')['url'] ?? null)->toBe('http://localhost/like');
+});
+
 it('sends a crawler\'s request as a crawl, with its status and no 404 beside it', function (string $url, int $status): void {
     $this->get($url, ['User-Agent' => 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)']);
 

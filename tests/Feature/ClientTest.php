@@ -84,6 +84,34 @@ it('sends no referrer that is empty or longer than mettr takes', function (strin
     'too long' => ['https://shop.test/?q='.str_repeat('a', Client::MAX_REFERRER)],
 ]);
 
+it('puts an event made by a page\'s own request on that page, when the page is this site\'s', function (string $method, ?string $referer, string $page): void {
+    app()->instance('request', Request::create('https://shop.test/livewire/update', $method, server: array_filter([
+        'HTTP_REFERER' => $referer,
+    ])));
+
+    client()->event('like');
+    client()->error('exception', ['class' => 'RuntimeException']);
+
+    expect(client()->pending()[0]['url'])->toBe($page)
+        // An error stays where it happened.
+        ->and(client()->pending()[1]['url'])->toBe('https://shop.test/livewire/update');
+})->with([
+    'a Livewire action' => ['POST', 'https://shop.test/wallpapers/42', 'https://shop.test/wallpapers/42'],
+    'the host in any case' => ['PUT', 'https://SHOP.test/collections', 'https://SHOP.test/collections'],
+    'another site\'s page' => ['POST', 'https://elsewhere.test/form', 'https://shop.test/livewire/update'],
+    'no Referer' => ['POST', null, 'https://shop.test/livewire/update'],
+    'a Referer longer than mettr takes' => ['POST', 'https://shop.test/?q='.str_repeat('a', Client::MAX_REFERRER), 'https://shop.test/livewire/update'],
+    'a GET, its own page' => ['GET', 'https://shop.test/wallpapers/42', 'https://shop.test/livewire/update'],
+]);
+
+it('takes the page given for the event over the request\'s', function (): void {
+    app()->instance('request', Request::create('https://shop.test/livewire/update', 'POST', server: ['HTTP_REFERER' => 'https://shop.test/a']));
+
+    Mettr::event('like', [], null, 'https://shop.test/b');
+
+    expect(Mettr::pending()[0]['url'])->toBe('https://shop.test/b');
+});
+
 it('takes a user id given for the event over the signed-in one', function (): void {
     Auth::setUser($this->user(7));
 

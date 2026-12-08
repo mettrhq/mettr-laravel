@@ -44,13 +44,14 @@ final class Client
     public function __construct(private readonly Application $app) {}
 
     /**
-     * A custom event: Mettr::event('signup', ['plan' => 'pro']).
+     * A custom event: Mettr::event('signup', ['plan' => 'pro']). Its page is
+     * the one given, else the request's (see page()).
      *
      * @param  array<string, scalar|null>  $props
      */
-    public function event(string $name, array $props = [], ?string $userId = null): void
+    public function event(string $name, array $props = [], ?string $userId = null, ?string $url = null): void
     {
-        $this->record(['type' => 'event', 'name' => $name, 'props' => $props], $userId);
+        $this->record(['type' => 'event', 'name' => $name, 'props' => $props, ...($url === null ? [] : ['url' => $url])], $userId);
     }
 
     /**
@@ -167,7 +168,7 @@ final class Client
             // An event that says its own address, visitor address or user
             // agent keeps it, even none (a heartbeat's goodbye, an MCP
             // call); otherwise the request's.
-            'url' => array_key_exists('url', $event) ? $event['url'] : $request?->fullUrl(),
+            'url' => array_key_exists('url', $event) ? $event['url'] : $this->page($event, $request),
             'ip' => array_key_exists('ip', $event) ? $event['ip'] : ($request instanceof Request ? VisitorIp::of($request) : null),
             'user_agent' => array_key_exists('user_agent', $event) ? $event['user_agent'] : $request?->userAgent(),
             'referrer' => array_key_exists('referrer', $event) ? $event['referrer'] : $this->referrer($event, $request),
@@ -317,6 +318,34 @@ final class Client
     private function moment(?DateTimeInterface $moment): ?string
     {
         return $moment instanceof DateTimeInterface ? CarbonImmutable::instance($moment)->utc()->format('Y-m-d\TH:i:s\Z') : null;
+    }
+
+    /**
+     * The page an event happened on. A request that is not a GET (a
+     * Livewire action on /livewire/update, a form, a page's own fetch) is
+     * made by a page of the site, which its Referer names: that page, when
+     * the Referer is this host's. Anything else, and any other event, is
+     * the request's own address. mettr strips secrets from either.
+     *
+     * @param  array<string, mixed>  $event
+     */
+    private function page(array $event, ?Request $request): ?string
+    {
+        if (! $request instanceof Request) {
+            return null;
+        }
+
+        $referer = $request->headers->get('referer');
+
+        if (($event['type'] ?? null) === 'event'
+            && ! $request->isMethodSafe()
+            && is_string($referer)
+            && mb_strlen($referer) <= self::MAX_REFERRER
+            && mb_strtolower((string) parse_url($referer, PHP_URL_HOST)) === mb_strtolower($request->getHost())) {
+            return $referer;
+        }
+
+        return $request->fullUrl();
     }
 
     /**
