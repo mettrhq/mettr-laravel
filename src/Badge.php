@@ -50,8 +50,11 @@ final class Badge
         $endpoint = config('mettr.endpoint');
         $home = e($endpoint);
 
+        // The link lays its parts in a row itself: a site's sheet often makes
+        // every svg a block (Tailwind's base does), which in a plain link puts
+        // each on a line of its own. The svgs' bottoms sit on the baseline.
         if ($name === 'line') {
-            return '<a href="'.$home.'" class="mettr-credit">Analytics by '
+            return '<a href="'.$home.'" class="mettr-credit" style="display:inline-flex;align-items:baseline;gap:.3em">Analytics by '
                 .'<svg width="0.7em" height="0.8em" viewBox="25 0 350 400" fill="currentColor" aria-hidden="true">'.self::MARK.'</svg> '
                 .'<svg width="2.6em" height="0.8em" viewBox="0 0 65 20" fill="currentColor" role="img" aria-label="mettr"><title>mettr</title>'.self::WORDMARK.'</svg></a>';
         }

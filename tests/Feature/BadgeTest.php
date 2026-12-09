@@ -9,10 +9,12 @@ describe('@mettrBadge', function (): void {
     it('writes the line in the footer\'s own type by default', function (): void {
         $html = Blade::render('@mettrBadge');
 
-        expect($html)->toStartWith('<a href="https://mettr.test" class="mettr-credit">Analytics by <svg')
+        // One row whatever the site's sheet does to an svg (Tailwind makes
+        // each a block, which stacked the logo under the words).
+        expect($html)->toStartWith('<a href="https://mettr.test" class="mettr-credit" style="display:inline-flex;align-items:baseline;gap:.3em">Analytics by <svg')
             ->toContain('fill="currentColor"')
             ->toContain('<title>mettr</title>')
-            ->not->toContain('style=')
+            ->and(substr_count($html, 'style='))->toBe(1)
             ->and($html)->toBe(Badge::html('line'));
     });
 
