@@ -45,6 +45,8 @@ final class MettrServiceProvider extends ServiceProvider
         // For the route of the app's own MCP server.
         Route::aliasMiddleware('mettr.mcp', TrackMcp::class);
         Blade::directive('mettr', static fn (): string => '<?php echo \\'.self::class.'::scriptTag(); ?>');
+        // "Analytics by mettr" for a footer: @mettrBadge, @mettrBadge('outline').
+        Blade::directive('mettrBadge', static fn (string $name): string => '<?php echo \\'.Badge::class.'::html('.$name.'); ?>');
         $this->registerListeners();
         $this->registerExceptionReporting();
 

@@ -175,6 +175,23 @@ Gate::define('mettr-staff', fn (User $user): bool => $user->is_admin);
 
 A browser can also opt out on its own: `localStorage.mettr_ignore = "true"`.
 
+## Badge
+
+To say your site is measured with mettr, put this in your footer:
+
+```blade
+@mettrBadge
+```
+
+It writes "Analytics by" and mettr's logo as a plain link, in your
+footer's own type and link colour (`.mettr-credit` for a rule of its own).
+For a badge instead, name it: `@mettrBadge('outline')`, `solid`, `card`,
+`chip` or `readme`, each following the visitor's light or dark setting,
+or with `-light` or `-dark` for one look (`@mettrBadge('card-dark')`). A
+badge is a picture from mettr: a Content Security Policy allows it with
+`img-src https://mettr.app`. Every variant is shown at
+https://mettr.app/docs/badge.
+
 ## Importing history
 
 Sites using `spatie/laravel-activitylog` can send their history:
