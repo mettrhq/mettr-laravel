@@ -35,6 +35,9 @@ final class ActivityLogMapper
 
     private const array PAGE_VIEWS = ['page_view', 'view'];
 
+    /** @var array<string, string|null> users' ids already found, as a history has many rows of each */
+    private array $users = [];
+
     /**
      * @param  ActivityRow  $row
      * @return array<string, mixed>|null the event, or null for a row that is not one
@@ -80,9 +83,20 @@ final class ActivityLogMapper
             'referrer' => $this->string($properties, 'referrer'),
             'ip' => $this->ip($properties),
             'user_agent' => $this->string($properties, 'user_agent', 1000),
-            'user_id' => $row->causer_type !== null && $row->causer_id !== null ? (string) $row->causer_id : null,
+            'user_id' => $row->causer_type !== null && $row->causer_id !== null ? $this->user($row->causer_type, $row->causer_id) : null,
             'props' => $this->props($type === 'error' && $name === 'exception' ? array_intersect_key($properties, ['class' => true]) : $properties, $subject),
         ], static fn (mixed $value): bool => $value !== null && $value !== []);
+    }
+
+    private function user(string $type, int|string $id): ?string
+    {
+        $causer = $type.':'.$id;
+
+        if (! array_key_exists($causer, $this->users)) {
+            $this->users[$causer] = UserId::ofCauser($type, $id);
+        }
+
+        return $this->users[$causer];
     }
 
     /**

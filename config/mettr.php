@@ -25,6 +25,13 @@ return [
     // not sent at all.
     'staff_gate' => env('METTR_STAFF_GATE'),
 
+    // The user's attribute mettr knows them by, such as "uid" or "ulid":
+    // null for the id Laravel signs them in with. Without the proxy it is
+    // written in the page, so an app whose ids are a count may name another.
+    // Send the same one with your own events and your billing's metadata; a
+    // user with nothing under it is sent as nobody.
+    'user_key' => env('METTR_USER_KEY'),
+
     // What is sent on its own.
     'track' => [
         'logins' => true,

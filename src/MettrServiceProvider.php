@@ -138,13 +138,13 @@ final class MettrServiceProvider extends ServiceProvider
     {
         Event::listen(Login::class, function (Login $event): void {
             if (config('mettr.track.logins') === true) {
-                $this->client()->event('login', [], $this->id($event->user->getAuthIdentifier()));
+                $this->client()->event('login', [], UserId::of($event->user));
             }
         });
 
         Event::listen(Registered::class, function (Registered $event): void {
             if (config('mettr.track.signups') === true) {
-                $this->client()->event('signup', [], $this->id($event->user->getAuthIdentifier()));
+                $this->client()->event('signup', [], UserId::of($event->user));
             }
         });
 
@@ -193,11 +193,6 @@ final class MettrServiceProvider extends ServiceProvider
                 }
             });
         });
-    }
-
-    private function id(mixed $id): ?string
-    {
-        return is_scalar($id) ? (string) $id : null;
     }
 
     private function client(): Client

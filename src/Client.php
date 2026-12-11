@@ -292,7 +292,7 @@ final class Client
         /** @var string|null $gate */
         $gate = config('mettr.staff_gate');
 
-        return $gate !== null && $gate !== '' && $this->userId() !== null && Gate::allows($gate);
+        return $gate !== null && $gate !== '' && $this->user() instanceof Authenticatable && Gate::allows($gate);
     }
 
     /**
@@ -309,7 +309,17 @@ final class Client
         return is_string($secret) && $secret !== '' ? hash_hmac('sha256', $userId, hash('sha256', $secret)) : null;
     }
 
+    /**
+     * The signed-in user's id, as mettr knows them (UserId).
+     */
     public function userId(): ?string
+    {
+        $user = $this->user();
+
+        return $user instanceof Authenticatable ? UserId::of($user) : null;
+    }
+
+    private function user(): ?Authenticatable
     {
         try {
             $user = $this->app->make('auth')->user();
@@ -317,13 +327,7 @@ final class Client
             return null;
         }
 
-        if (! $user instanceof Authenticatable) {
-            return null;
-        }
-
-        $id = $user->getAuthIdentifier();
-
-        return is_scalar($id) ? (string) $id : null;
+        return $user instanceof Authenticatable ? $user : null;
     }
 
     /**

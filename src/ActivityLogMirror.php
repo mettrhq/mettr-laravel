@@ -7,7 +7,6 @@ namespace Mettr\Laravel;
 use DateTimeInterface;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -108,13 +107,7 @@ final readonly class ActivityLogMirror
             return false;
         }
 
-        $class = Relation::getMorphedModel($row->causer_type) ?? $row->causer_type;
-
-        if (! is_a($class, Model::class, true)) {
-            return false;
-        }
-
-        $causer = $class::query()->find($row->causer_id);
+        $causer = UserId::causer($row->causer_type, $row->causer_id);
 
         return $causer instanceof Authenticatable && Gate::forUser($causer)->allows($gate);
     }

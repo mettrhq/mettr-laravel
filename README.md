@@ -164,6 +164,22 @@ person's, so mettr counts the person by their user id (or, for clients
 before MCP 2026-07-28, a hash of their session). Requests on the route are
 never sent as crawler visits, 404s or response times.
 
+## Which id
+
+Events carry the id Laravel signs the user in with. To have mettr know your
+users by another attribute (a `uid`, a `ulid`), name it:
+
+```dotenv
+METTR_USER_KEY=uid
+```
+
+Every event of the SDK's own takes it, and so do `@mettr`'s tag (where the
+id can be read in the page when there is no proxy), the calls to your MCP
+server and the activity log's rows. A user with nothing under it is sent
+as nobody. Use the same one wherever you give mettr a user yourself:
+`Mettr::event(userId: …)`, subscriptions, your billing's metadata, the
+site's Staff list. Events already sent keep the id they came with.
+
 ## Staff
 
 Define a gate and name it in `METTR_STAFF_GATE`: nothing is sent for
