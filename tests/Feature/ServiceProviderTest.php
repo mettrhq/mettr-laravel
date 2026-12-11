@@ -5,12 +5,14 @@ declare(strict_types=1);
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Console\Events\CommandFinished;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Mettr\Laravel\Client;
 use Mettr\Laravel\Exceptions\DeliveryFailed;
@@ -67,6 +69,20 @@ describe('@mettr', function (): void {
 
         config(['mettr.proxy_path' => null, 'mettr.secret_key' => null]);
         expect(MettrServiceProvider::scriptTag())->not->toContain('data-user');
+    });
+
+    it('writes nothing for staff by the gate, with the proxy or without', function (): void {
+        Gate::define('staff', fn (Authenticatable $user): bool => $user->getAuthIdentifier() === 1);
+        config(['mettr.staff_gate' => 'staff']);
+
+        $this->actingAs($this->user(1));
+        expect(MettrServiceProvider::scriptTag())->toBe('');
+
+        config(['mettr.proxy_path' => null]);
+        expect(MettrServiceProvider::scriptTag())->toBe('');
+
+        $this->actingAs($this->user(2));
+        expect(MettrServiceProvider::scriptTag())->toContain('data-key="pk_public"');
     });
 
     it('writes nothing while off or without a public key', function (string $key, mixed $value): void {

@@ -167,7 +167,11 @@ never sent as crawler visits, 404s or response times.
 ## Staff
 
 Define a gate and name it in `METTR_STAFF_GATE`: nothing is sent for
-users it allows, from the server or through the proxy.
+users it allows, from the server or through the proxy, and `@mettr`
+writes no script tag for them. An app that signs in without a reload
+(Inertia, Livewire's `wire:navigate`) keeps the script it loaded as a
+guest until the next full load: through the proxy its events are still
+left out, without it set the opt-out below for staff.
 
 ```php
 Gate::define('mettr-staff', fn (User $user): bool => $user->is_admin);

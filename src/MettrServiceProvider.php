@@ -90,12 +90,14 @@ final class MettrServiceProvider extends ServiceProvider
      * script talks to mettr itself, so the tag names the user signed in
      * with their id's signature (Client::userSignature), which mettr
      * checks; through the proxy the server adds the user to each event.
+     * Nothing for staff by the gate: without the proxy the script talks
+     * to mettr itself, where the gate never runs.
      */
     public static function scriptTag(): string
     {
         $publicKey = config('mettr.public_key');
 
-        if (config('mettr.enabled') !== true || ! is_string($publicKey) || $publicKey === '') {
+        if (config('mettr.enabled') !== true || ! is_string($publicKey) || $publicKey === '' || resolve(Client::class)->isStaff()) {
             return '';
         }
 
