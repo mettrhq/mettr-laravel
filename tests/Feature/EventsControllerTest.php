@@ -39,16 +39,17 @@ it('lets only what a browser may say through', function (): void {
         'events' => [
             ['type' => 'event', 'name' => 'cta', 'props' => ['place' => 'hero'], 'automated' => true, 'ts' => '2020-01-01T00:00:00Z', 'user_id' => 'admin', 'ip' => '10.0.0.1', 'revenue' => ['amount' => 1]],
             ['type' => 'revenue', 'name' => 'sale'],
-            ['type' => 'error', 'name' => '404'],
+            ['type' => 'error', 'name' => 'js_error', 'url' => 'https://shop.test/pricing', 'props' => ['message' => 'x is not defined', 'class' => 'ReferenceError', 'file' => 'https://shop.test/app.js', 'line' => 12, 'column' => 7]],
             'not an event',
             ['type' => 'engagement', 'url' => 'https://shop.test/pricing', 'props' => ['scroll' => 80, 'ms' => 42000]],
             ['type' => 'vital', 'url' => 'https://shop.test/pricing', 'props' => ['lcp' => 2140, 'cls' => 0.05]],
             ['type' => 'presence', 'name' => 'leave'],
         ],
-    ]))->assertStatus(202)->assertExactJson(['accepted' => 4]);
+    ]))->assertStatus(202)->assertExactJson(['accepted' => 5]);
 
     Http::assertSent(fn (HttpRequest $request): bool => $request['events'] === [
         ['type' => 'event', 'name' => 'cta', 'props' => ['place' => 'hero'], 'automated' => true, 'ip' => '203.0.113.9', 'user_agent' => 'Mozilla/5.0'],
+        ['type' => 'error', 'name' => 'js_error', 'url' => 'https://shop.test/pricing', 'props' => ['message' => 'x is not defined', 'class' => 'ReferenceError', 'file' => 'https://shop.test/app.js', 'line' => 12, 'column' => 7], 'ip' => '203.0.113.9', 'user_agent' => 'Mozilla/5.0'],
         ['type' => 'engagement', 'url' => 'https://shop.test/pricing', 'props' => ['scroll' => 80, 'ms' => 42000], 'ip' => '203.0.113.9', 'user_agent' => 'Mozilla/5.0'],
         ['type' => 'vital', 'url' => 'https://shop.test/pricing', 'props' => ['lcp' => 2140, 'cls' => 0.05], 'ip' => '203.0.113.9', 'user_agent' => 'Mozilla/5.0'],
         ['type' => 'presence', 'name' => 'leave', 'ip' => '203.0.113.9', 'user_agent' => 'Mozilla/5.0'],
